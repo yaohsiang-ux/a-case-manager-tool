@@ -136,6 +136,20 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 .chart{overflow-x:auto;margin:8px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
 .chart svg{max-width:100%;height:auto;display:block}
 .simw mark{background:#FFE7C2;color:inherit;padding:0 2px;border-radius:3px}
+.pill.sw{background:#FFF4E0;color:#4B3621;border:1px solid #E6AF2E}
+.cobox{display:flex;gap:8px;align-items:flex-start;font-size:15px;cursor:pointer;padding:4px 0}
+.cobox input{margin-top:4px;width:18px;height:18px;accent-color:var(--orange)}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.shot{border:1px solid var(--line);border-radius:10px;padding:4px;background:#fff;font-size:12px}
+.shot img{width:100%;height:130px;object-fit:cover;object-position:top;border-radius:6px;display:block;cursor:zoom-in}
+.shot .btns{margin-top:4px;gap:4px}
+.shot textarea{font-size:12px;min-height:120px}
+.cand{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.cand label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer}
+.cand label:last-of-type{border-bottom:0}
+.cand small{display:block;color:var(--muted);font-size:12px}
+#imgView{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;display:none;overflow:auto;cursor:zoom-out}
+#imgView img{display:block;max-width:100%;margin:0 auto}
 .tl{font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
 #printArea .pchart{margin:6px 0;page-break-inside:avoid}
 #printArea .pchart svg{width:100%;height:auto}
@@ -239,6 +253,24 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 
 <!-- ============ 現況評估 ============ -->
 <section class="page" id="p-assess">
+  <div class="card" id="coCard">
+    <h2>照專共訪（用評估截圖）</h2>
+    <label class="cobox"><input type="checkbox" id="coOn"><span>這次跟照專共訪，用照專評估的截圖，不用自己逐題點</span></label>
+    <div id="coBody" style="display:none">
+      <div class="note">截圖只存在這台裝置和備份檔，不會上傳。文字辨識在本機執行，第一次要下載約 6 MB 的辨識檔，之後沒網路也能用。辨識結果請對照截圖核對後再帶入。</div>
+      <div class="btns"><label class="btn">＋ 加入截圖<input type="file" id="coFile" accept="image/*" multiple style="display:none"></label><button class="btn sec" id="coOcr">辨識截圖文字</button><button class="btn ghost" id="coReparse">從文字重新找</button></div>
+      <div id="coProg" class="muted"></div>
+      <div class="shots" id="coShots"></div>
+      <div id="coCand"></div>
+      <div class="row" style="margin-top:8px">
+        <div><label class="f">CMS 等級（照專評定）</label><select id="coCms"><option value="2">第 2 級</option><option value="3">第 3 級</option><option value="4">第 4 級</option><option value="5">第 5 級</option><option value="6">第 6 級</option><option value="7">第 7 級</option><option value="8">第 8 級</option></select></div>
+        <div><label class="f">巴氏量表總分（選填）</label><input type="number" id="coBarthel" min="0" max="100" step="5"></div>
+      </div>
+      <div style="margin-top:8px"><label class="f">照專評估重點（選填，會寫進照顧計畫）</label><textarea id="coNote" rows="2" placeholder="例如：照專評估 IADL 需協助 5 項；建議優先安排沐浴與居家復能"></textarea></div>
+      <div id="coProbs" style="margin-top:8px"></div>
+      <div class="muted" style="margin-top:6px">下方 ADL、IADL 可以不填；辨識帶入的項目會出現在下方，可再修改。</div>
+    </div>
+  </div>
   <div class="card">
     <h2>日常生活活動（ADL）</h2>
     <div class="grid-adl" id="adlBox"></div>
@@ -368,6 +400,8 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
       <div><label class="f">家訪日期</label><input type="date" id="a1Visit"></div>
       <div><label class="f">偕同訪視者（選填）</label><input type="text" id="a1With" placeholder="例如 照專、B 單位督導"></div>
     </div>
+    <label class="cobox" style="margin-top:8px"><input type="checkbox" id="a1Co"><span>照專共訪（評估用照專的截圖，不用自己逐題點）</span></label>
+    <div id="a1CoInfo"></div>
     <div style="margin-top:8px"><label class="f">與照專建議不一致之說明（選填）</label><textarea id="a1Diff" rows="2"></textarea></div>
     <div class="muted" style="margin-top:6px">AA01 給付 1,700 元（原民區或離島 2,040 元），不扣額度、免部分負擔。這些欄位會寫進照顧計畫的開頭。</div>
     <div id="planAA" style="margin-top:6px"></div>
@@ -515,9 +549,10 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 </section>
 
 </main>
-<footer>A 個管工作台 試用版 v1.5.0（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<footer>A 個管工作台 試用版 v1.6.0（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
 <div class="bottombar no-print"><div class="info" id="bbInfo">未選個案</div><button class="btn" id="btnBottomWord">匯出 Word</button></div>
 <div class="toast" id="toast"></div>
+<div id="imgView"><img alt="截圖"></div>
 <div id="printArea"></div>
 <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(40,25,15,.45);z-index:100;align-items:center;justify-content:center;padding:16px">
   <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
@@ -755,7 +790,7 @@ function blankWork(){return{
   problems:[],goalsBy:{},otherProb:'',goals:{short:'',mid:'',long:''},
   svc:{},resp:{},trans:{trips:0,price:''},ef:{group:'1',amt:0,fa:0,used:0},
   plan:{refer:'',memo:'',text:''},scale:{barthel:''},
-  aa:{type:'初次擬訂',phone:'',visit:'',with:'',diff:''},aaMonth:'auto',aa02:[],openSnap:null,
+  aa:{type:'初次擬訂',phone:'',visit:'',with:'',diff:'',co:false,coNote:''},aaMonth:'auto',aa02:[],openSnap:null,coShots:[],
   close:{date:'',reason:'',reasonNote:'',final:{},summary:'',refer:'',story:'',storyEdited:false}
 }}
 let cur = null;           // 目前個案（null 表示未建檔試算）
@@ -780,7 +815,7 @@ const SECT=[
 ];
 let curPage='home';
 function go(p){curPage=p;document.body.classList.toggle('sub',p!=='home');const sec=SECT.find(x=>x.p===p);$('hTitle').textContent=sec?sec.t:'A 個管工作台';if(p==='home'){renderHome()}go0(p)}
-function go0(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));window.scrollTo(0,0);if(p==='goals')renderGoals();if(p==='calc')renderCalc();if(p==='plan'){if(!W.plan.text)genPlan();renderPlan()}if(p==='aa02')renderAA02();if(p==='close')renderClose();if(p==='res')renderRes();if(p==='setting')renderSetting()}
+function go0(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));window.scrollTo(0,0);if(p==='goals')renderGoals();if(p==='assess')renderCo();if(p==='calc')renderCalc();if(p==='plan'){if(!W.plan.text)genPlan();renderPlan()}if(p==='aa02')renderAA02();if(p==='close')renderClose();if(p==='res')renderRes();if(p==='setting')renderSetting()}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
 $('btnBack').onclick=()=>go('home');
 $('btnBottomWord').onclick=()=>exportWord('cur','full');
@@ -799,7 +834,7 @@ async function renderHome(){
   const lb=db?await dbGet('meta','lastBackup'):null;
   const T=[
     {p:'cases',t:'個案與基本設定',st:cur?`使用中：${cur.code}${cur.name?'・'+cur.name:''}`:`未選個案・共 ${all.length} 位`,done:!!cur,wide:true},
-    {p:'assess',t:'一、現況評估',st:`已填 ${g.adl+g.iadl} / ${ADL.length+IADL.length} 題${g.flags?`・勾選 ${g.flags} 項`:''}`,done:g.adl+g.iadl===ADL.length+IADL.length},
+    {p:'assess',t:'一、現況評估',st:(W.aa||{}).co?`照專共訪・截圖 ${(W.coShots||[]).length} 張・已填 ${g.adl+g.iadl} 題`:`已填 ${g.adl+g.iadl} / ${ADL.length+IADL.length} 題${g.flags?`・勾選 ${g.flags} 項`:''}`,done:g.adl+g.iadl===ADL.length+IADL.length||!!((W.aa||{}).co&&(W.coShots||[]).length)},
     {p:'goals',t:'二、照顧問題與目標',st:g.n?`${g.n} 項問題・目標已填 ${g.gDone} / ${g.n*3}`:'尚未選擇問題',done:g.n>0&&g.gDone===g.n*3},
     {p:'calc',t:'三、費用試算',st:g.lines?`${g.lines} 項服務・額度用 ${g.pct}%`:'尚未安排服務',done:g.lines>0},
     {p:'plan',t:'四、照顧計畫（AA01）',st:W.plan.text?(W.plan._edited?'已產生・已修改':'已產生')+((W.aa||{}).visit?'・家訪 '+W.aa.visit.slice(5).replace('-','/'):''):'尚未產生',done:!!W.plan.text},
@@ -892,7 +927,7 @@ $('btnVisit').onclick=async()=>{
   if(!cur){toast('請先儲存個案');return}
   const r=await askForm('記一次訪視',[['type','類型（例如：初評、複評、電訪、家訪）','家訪'],['note','簡短紀錄（選填）','',true]]); if(!r)return;
   const type=r.type||'家訪', note=r.note||'';
-  cur.visits=cur.visits||[]; const snap=JSON.parse(JSON.stringify(W));delete snap.aa02;delete snap.close;delete snap.openSnap;cur.visits.unshift({id:uid(),date:today(),type,note,snap});
+  cur.visits=cur.visits||[]; const snap=JSON.parse(JSON.stringify(W));delete snap.aa02;delete snap.close;delete snap.openSnap;delete snap.coShots;cur.visits.unshift({id:uid(),date:today(),type,note,snap});
   await saveWork(); renderVisits(); renderCases(); toast('已保存這次訪視');
 };
 function renderVisits(){
@@ -901,7 +936,7 @@ function renderVisits(){
 }
 $('visitList').addEventListener('click',async e=>{
   const l=e.target.closest('[data-load]'),d=e.target.closest('[data-dv]');
-  if(l){const v=cur.visits.find(x=>x.id===l.dataset.load);if(!v)return;if(!await ask('用 '+v.date+' 的內容取代目前的評估、目標與服務？'))return;const keep={aa02:W.aa02,close:W.close,openSnap:W.openSnap,aa:W.aa};W=migrateProblems(Object.assign(blankWork(),JSON.parse(JSON.stringify(v.snap))));Object.assign(W,keep);loadWorkToForms();fillCaseForm();await saveWork();chip();toast('已載入，可直接修改')}
+  if(l){const v=cur.visits.find(x=>x.id===l.dataset.load);if(!v)return;if(!await ask('用 '+v.date+' 的內容取代目前的評估、目標與服務？'))return;const keep={aa02:W.aa02,close:W.close,openSnap:W.openSnap,aa:W.aa,coShots:W.coShots};W=migrateProblems(Object.assign(blankWork(),JSON.parse(JSON.stringify(v.snap))));Object.assign(W,keep);loadWorkToForms();fillCaseForm();await saveWork();chip();toast('已載入，可直接修改')}
   if(d){if(!await ask('刪除這筆訪視紀錄？'))return;cur.visits=cur.visits.filter(x=>x.id!==d.dataset.dv);await saveWork();renderVisits();renderCases()}
 });
 
@@ -922,8 +957,150 @@ document.getElementById('p-assess').addEventListener('change',async e=>{
   else if(t.dataset.flag){W.flags[t.dataset.flag]=t.checked;t.parentElement.classList.toggle('on',t.checked); if(t.dataset.flag==='fw'&&t.checked&&W.profile.foreign!=='1'&&await ask('要把「外籍看護家庭」套用到費用試算嗎？（額度改為 30%）')){W.profile.foreign='1';fillCaseForm();syncCalcProfile()}}
   touch();
 });
-$('nBarthel').addEventListener('input',()=>{let v=$('nBarthel').value;if(v!==''){v=String(Math.max(0,Math.min(100,Number(v)||0)))}W.scale={barthel:v};touch()});
+$('nBarthel').addEventListener('input',()=>{let v=$('nBarthel').value;if(v!==''){v=String(Math.max(0,Math.min(100,Number(v)||0)))}W.scale={barthel:v};if($('coBarthel'))$('coBarthel').value=v;touch()});
 ['nLiving','nHealth','nWish','nOther'].forEach(id=>$(id).addEventListener('input',()=>{W.notes={living:$('nLiving').value,health:$('nHealth').value,wish:$('nWish').value,other:$('nOther').value};touch()}));
+
+/* =========================================================
+   七之一、照專共訪：評估截圖＋本機文字辨識
+   截圖壓縮後存在個案資料（W.coShots），會跟著 .acm 備份；
+   文字辨識用 ocr/ 資料夾內的 Tesseract.js（繁中），在本機執行，不連外部服務。
+   ========================================================= */
+let coCands=[],coBusy=false;
+function setCo(on){W.aa=Object.assign(W.aa||{},{co:!!on});if(on&&!W.aa.with){W.aa.with='照專';if($('a1With'))$('a1With').value='照專'}renderCo();renderAA01();touch()}
+function renderCo(){
+  const A=W.aa||{},on=!!A.co,S=W.coShots||[];
+  $('coOn').checked=on;$('coBody').style.display=on?'':'none';
+  if(!on)return;
+  $('coCms').value=W.profile.cms;$('coBarthel').value=(W.scale||{}).barthel||'';$('coNote').value=A.coNote||'';
+  $('coShots').innerHTML=S.length?S.map((x,i)=>`<div class="shot" data-sid="${esc(x.id)}"><img src="${x.img}" alt="截圖 ${i+1}" data-view="1"><div>截圖 ${i+1}・${esc(x.date||'')}${x.text?'・已辨識':''}</div>
+    ${x.text!=null&&x.text!==''?`<details><summary>辨識出的文字</summary><textarea data-stext="1">${esc(x.text)}</textarea></details>`:''}
+    <div class="btns"><button class="btn sm ghost" data-sact="ocr">辨識</button><button class="btn sm danger" data-sact="del">刪除</button></div></div>`).join(''):'<div class="muted">還沒有截圖。按「加入截圖」選照專評估畫面的截圖（可一次選多張）。</div>';
+  const n=W.problems.length;
+  $('coProbs').innerHTML=`<div class="note">照顧問題：目前勾選 ${n} 項${n?'（'+W.problems.slice(0,6).map(k=>esc(probName(k))).join('、')+(n>6?'…':'')+'）':''}。<button class="btn sm sec" data-go="goals">到二、照顧問題勾選</button></div>`;
+  renderCand();
+}
+$('coOn').addEventListener('change',()=>setCo($('coOn').checked));
+$('coCms').addEventListener('change',()=>{W.profile.cms=$('coCms').value;fillCaseForm();syncCalcProfile();chip();touch()});
+$('coBarthel').addEventListener('input',()=>{let v=$('coBarthel').value;if(v!=='')v=String(Math.max(0,Math.min(100,Number(v)||0)));W.scale={barthel:v};$('nBarthel').value=v;touch()});
+$('coNote').addEventListener('input',()=>{W.aa=Object.assign(W.aa||{},{coNote:$('coNote').value});touch()});
+// 壓縮：寬最多 1400、高最多 3200，JPEG 品質 0.82（手機截圖通常不會縮，字才看得清楚）
+function imgOf(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+async function shrinkImg(file){
+  const im=await imgOf(file),s=Math.min(1,1400/im.naturalWidth,3200/im.naturalHeight),w=Math.round(im.naturalWidth*s),h=Math.round(im.naturalHeight*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(im.src);
+  return {img:c.toDataURL('image/jpeg',0.82),w,h};
+}
+$('coFile').addEventListener('change',async e=>{
+  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  W.coShots=W.coShots||[];let n=0;
+  for(const f of fs){try{const r=await shrinkImg(f);W.coShots.push(Object.assign({id:uid(),date:today(),text:''},r));n++}catch(err){toast('有一張圖片讀不到')}}
+  renderCo();renderAA01();touch();if(n)toast(`已加入 ${n} 張截圖，可按「辨識截圖文字」`);
+});
+$('coShots').addEventListener('click',async e=>{
+  const v=e.target.closest('[data-view]');if(v){const o=$('imgView');o.querySelector('img').src=v.src;o.style.display='block';return}
+  const b=e.target.closest('[data-sact]');if(!b)return;const id=b.closest('[data-sid]').dataset.sid,x=(W.coShots||[]).find(s=>s.id===id);if(!x)return;
+  if(b.dataset.sact==='del'){if(!await ask('刪除這張截圖？'))return;W.coShots=W.coShots.filter(s=>s.id!==id);renderCo();renderAA01();touch()}
+  if(b.dataset.sact==='ocr')runOcr([x]);
+});
+$('coShots').addEventListener('input',e=>{if(!e.target.dataset.stext)return;const x=(W.coShots||[]).find(s=>s.id===e.target.closest('[data-sid]').dataset.sid);if(x){x.text=e.target.value;touch()}});
+$('imgView').onclick=()=>{$('imgView').style.display='none';$('imgView').querySelector('img').src=''};
+$('coOcr').onclick=()=>{const S=W.coShots||[];if(!S.length){toast('請先加入截圖');return}runOcr(S)};
+$('coReparse').onclick=()=>{const t=(W.coShots||[]).map(s=>s.text||'').join('\n');if(!t.trim()){toast('還沒有辨識出的文字');return}coCands=parseCo(t);renderCand();toast(coCands.length?`找到 ${coCands.length} 項`:'沒有找到可帶入的項目')};
+
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('script'));document.head.appendChild(s)})}
+const OCR_ST={'loading tesseract core':'載入辨識程式','initializing tesseract':'準備辨識程式','loading language traineddata':'載入繁體中文辨識檔','initializing api':'準備辨識','recognizing text':'辨識中'};
+async function runOcr(list){
+  if(coBusy){toast('正在辨識，請稍候');return}
+  if(location.protocol==='file:'){toast('文字辨識要用網址開啟（直接開檔案不能用）');return}
+  coBusy=true;const P=$('coProg');let worker=null;
+  try{
+    if(!window.Tesseract){P.textContent='載入辨識程式…';await loadScript('ocr/tesseract.min.js')}
+    const base=new URL('ocr/',location.href).href;let i=0;
+    worker=await Tesseract.createWorker('chi_tra',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,cacheMethod:'none',workerBlobURL:false,
+      logger:m=>{P.textContent=`${OCR_ST[m.status]||m.status}${list.length>1&&m.status==='recognizing text'?`（第 ${i+1}／${list.length} 張）`:''} ${Math.round((m.progress||0)*100)}%`}});
+    await worker.setParameters({preserve_interword_spaces:'1'});
+    for(i=0;i<list.length;i++){const r=await worker.recognize(list[i].img);list[i].text=coClean(r.data.text||'')}
+    const t=(W.coShots||[]).map(s=>s.text||'').join('\n');coCands=parseCo(t);
+    P.textContent=`辨識完成：${list.length} 張，找到 ${coCands.length} 項可帶入。請對照截圖核對。`;
+    renderCo();touch();
+  }catch(err){console.error(err);P.textContent='';toast(navigator.onLine?'辨識失敗，請再試一次':'第一次辨識需要網路下載辨識檔')}
+  finally{if(worker){try{await worker.terminate()}catch(e){}}coBusy=false}
+}
+// 把中文字之間被拆開的空白合起來、全形數字轉半形
+function coClean(t){return t.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/([㐀-鿿])[ \t]+(?=[㐀-鿿])/g,'$1').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+const CO_ADL={eat:['進食','吃飯'],transfer:['移位','轉位','床椅'],groom:['個人衛生','盥洗','洗臉','刷牙'],toilet:['如廁','上廁所'],bath:['洗澡','沐浴'],walk:['平地走動','平地行走','步行','行走','走動'],stairs:['上下樓梯','樓梯'],dress:['穿脫衣','穿衣','更衣'],bowel:['大便控制','排便控制','大便'],bladder:['小便控制','排尿控制','小便']};
+const CO_IADL={phone:['使用電話','打電話','電話'],shop:['購物','買東西'],cook:['備餐','煮飯','烹飪','準備餐'],house:['家務','做家事','家事'],laundry:['洗衣'],transport:['外出交通','外出','搭乘交通','交通'],med:['服藥','服用藥物','吃藥'],money:['處理財務','財務','理財']};
+const BARTHEL_MAX={eat:10,transfer:15,groom:5,toilet:10,bath:5,walk:15,stairs:10,dress:10,bowel:10,bladder:10};
+const CN_NUM={一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8};
+function coLevel(seg){
+  if(/完全依賴|全依賴/.test(seg))return '2';
+  if(/不需協助|不需他人|完全獨立|可獨立|可自行|能自行|自理/.test(seg))return '0';
+  if(/部分|協助|幫忙|監督|提醒|陪同/.test(seg))return '1';
+  if(/無法|不能|依賴|臥床/.test(seg))return '2';
+  if(/獨立/.test(seg))return '0';
+  return null;
+}
+// 寬鬆規則：沒有照專畫面範例，只找常見寫法；每項都附原文，請個管自己核對
+function parseCo(text){
+  const out=[],t=coClean(text),lines=t.split('\n').map(x=>x.trim()).filter(Boolean),src=x=>x.length>40?x.slice(0,40)+'…':x;
+  let m=t.match(/(?:C[MN]S|長照需要等級|需要等級|失能等級)[^0-9一二三四五六七八\n]{0,10}([1-8一二三四五六七八])/i)||t.match(/第\s*([2-8一二三四五六七八])\s*級/);
+  if(m){const v=Number(CN_NUM[m[1]]||m[1]);if(v>=2&&v<=8)out.push({t:'cms',v:String(v),on:true,src:src(m[0])});else out.push({t:'note',v:'照專評定 CMS 第 '+v+' 級（本工具只能選 2–8 級）',on:false,src:src(m[0])})}
+  m=t.match(/(?:巴氏|Barthel|ADLs?\s*(?:總分|分數|得分))[^\d\n]{0,10}(\d{1,3})/i);
+  if(m&&Number(m[1])<=100)out.push({t:'barthel',v:String(Number(m[1])),on:true,src:src(m[0])});
+  m=t.match(/(?:IADLs?|工具性日常生活(?:活動|功能)?)[^\d\n]{0,12}(\d{1,2})/i);
+  if(m)out.push({t:'note',v:'照專評估 IADL 分數 '+m[1],on:true,src:src(m[0])});
+  const items=[...Object.entries(CO_ADL).map(([k,a])=>['adl',k,a]),...Object.entries(CO_IADL).map(([k,a])=>['iadl',k,a])],seen=new Set();
+  lines.forEach((ln,li)=>{
+    if(/問題/.test(ln))return;
+    const hits=[];items.forEach(([kind,k,al])=>{for(const a of al){const p=ln.indexOf(a);if(p>=0){hits.push({kind,k,p,a});break}}});
+    // 同一位置只留最長的別名（例如「外出交通」不要再算「交通」）
+    const hs=hits.sort((a,b)=>a.p-b.p||b.a.length-a.a.length).filter((h,i,arr)=>!arr.slice(0,i).some(o=>h.p>=o.p&&h.p<o.p+o.a.length));
+    hs.forEach((h,i)=>{const id=h.kind+h.k;if(seen.has(id))return;
+      let seg=ln.slice(h.p+h.a.length,i+1<hs.length?hs[i+1].p:ln.length);
+      if(hs.length===1&&!coLevel(seg)&&!/\d/.test(seg)&&lines[li+1]&&!items.some(([,,al])=>al.some(a=>lines[li+1].includes(a))))seg+=' '+lines[li+1];
+      let v=coLevel(seg);
+      if(v==null&&h.kind==='adl'){const n=(seg.match(/\b(\d{1,2})\b/)||[])[1];if(n!=null&&Number(n)%5===0&&Number(n)<=BARTHEL_MAX[h.k]){v=Number(n)===BARTHEL_MAX[h.k]?'0':Number(n)===0?'2':'1'}}
+      if(v==null)return;seen.add(id);out.push({t:h.kind,k:h.k,v,on:true,src:src(h.a+seg)});
+    });
+  });
+  const pr=new Set();lines.forEach(ln=>{Object.entries(PROBLEMS).forEach(([k,p])=>{if(k==='p34')return;const b=p.name.replace('問題','');if(ln.includes(p.name)||(b.length>=2&&ln.includes(b)&&/問題/.test(ln)))pr.add(k)})});
+  const many=pr.size>12;[...pr].sort((a,b)=>PROBLEMS[a].no-PROBLEMS[b].no).forEach(k=>out.push({t:'prob',k,on:!many,many}));
+  return out;
+}
+function candTxt(c){
+  const lv=(L,v)=>(L.find(x=>x[0]===v)||[])[1]||v;
+  if(c.t==='cms')return `CMS 等級：第 ${c.v} 級${W.profile.cms!==c.v?`（目前第 ${W.profile.cms} 級）`:''}`;
+  if(c.t==='barthel')return `巴氏量表總分：${c.v}`;
+  if(c.t==='note')return `寫進照專評估重點：${c.v}`;
+  if(c.t==='adl')return `ADL・${(ADL.find(x=>x[0]===c.k)||[])[1]}：${lv(ADL_LV,c.v)}${W.adl[c.k]&&W.adl[c.k]!==c.v?`（目前：${lv(ADL_LV,W.adl[c.k])}）`:''}`;
+  if(c.t==='iadl')return `IADL・${(IADL.find(x=>x[0]===c.k)||[])[1]}：${lv(IADL_LV,c.v)}${W.iadl[c.k]&&W.iadl[c.k]!==c.v?`（目前：${lv(IADL_LV,W.iadl[c.k])}）`:''}`;
+  if(c.t==='prob')return `照顧問題：${PROBLEMS[c.k].no}. ${PROBLEMS[c.k].name}${W.problems.includes(c.k)?'（已勾）':''}`;
+  return '';
+}
+function renderCand(){
+  if(!coCands.length){$('coCand').innerHTML='';return}
+  const many=coCands.some(c=>c.many);
+  $('coCand').innerHTML=`<div class="cand"><b>辨識找到的項目</b>（請對照截圖，不對的取消勾選）
+    ${many?'<div class="warn">截圖裡出現很多照顧問題名稱，可能是整份清單，所以照顧問題沒有預先勾選，請只勾照專有勾的。</div>':''}
+    ${coCands.map((c,i)=>`<label><input type="checkbox" data-ci="${i}"${c.on?' checked':''}><span>${esc(candTxt(c))}${c.src?`<small>原文：${esc(c.src)}</small>`:''}</span></label>`).join('')}
+    <div class="btns"><button class="btn" id="coApply">帶入勾選的項目</button><button class="btn ghost" id="coClear">不用了</button></div></div>`;
+}
+$('coCand').addEventListener('change',e=>{const i=e.target.dataset.ci;if(i!=null)coCands[i].on=e.target.checked});
+$('coCand').addEventListener('click',e=>{
+  if(e.target.id==='coClear'){coCands=[];renderCand();return}
+  if(e.target.id!=='coApply')return;
+  let n=0;const notes=[];
+  coCands.filter(c=>c.on).forEach(c=>{n++;
+    if(c.t==='cms'){W.profile.cms=c.v;fillCaseForm();syncCalcProfile();chip()}
+    else if(c.t==='barthel')W.scale={barthel:c.v};
+    else if(c.t==='adl')W.adl[c.k]=c.v;
+    else if(c.t==='iadl')W.iadl[c.k]=c.v;
+    else if(c.t==='prob'){W._probTouched=true;if(!W.problems.includes(c.k))W.problems.push(c.k)}
+    else if(c.t==='note')notes.push(c.v);
+  });
+  if(notes.length){const cur0=(W.aa||{}).coNote||'';W.aa=Object.assign(W.aa||{},{coNote:[cur0,...notes.filter(x=>!cur0.includes(x))].filter(Boolean).join('；')})}
+  coCands=[];renderAssess();renderGoals();renderCo();touch();toast(n?`已帶入 ${n} 項，下方可再修改`:'沒有勾選任何項目');
+});
 
 /* =========================================================
    八、照顧目標
@@ -1068,7 +1245,8 @@ function genPlan(){
   L.push('照顧計畫');
   const A=W.aa||{};
   L.push(`個案：${who}　擬定日期：${A.visit||today()}`);
-  L.push(`AA01：${A.type||'初次擬訂'}${A.phone?'；電聯 '+A.phone:''}${A.visit?'；家訪 '+A.visit:''}${A.with?'；偕同訪視：'+A.with:''}`);
+  L.push(`AA01：${A.type||'初次擬訂'}${A.phone?'；電聯 '+A.phone:''}${A.visit?'；家訪 '+A.visit:''}${A.with?'；偕同訪視：'+A.with:''}${A.co?'；與照專共訪，評估依照專評估結果'+((W.coShots||[]).length?`（附截圖 ${W.coShots.length} 張）`:''):''}`);
+  if(A.co&&A.coNote)L.push('照專評估重點：'+A.coNote);
   L.push('');
   L.push('一、基本狀況');
   L.push(`長照需要等級：第 ${p.cms} 級；部分負擔身分：${catName(p.cat)}${p.foreign==='1'?'；聘有外籍家庭看護工':''}。`);
@@ -1416,8 +1594,9 @@ function closeText(w,c,pre){
 }
 
 /* ---------- AA01（照顧計畫頁） ---------- */
-['a1Type','a1Phone','a1Visit','a1With','a1Diff'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{W.aa={type:$('a1Type').value,phone:$('a1Phone').value,visit:$('a1Visit').value,with:$('a1With').value,diff:$('a1Diff').value};touch()})));
-function renderAA01(){const A=W.aa||{};$('a1Type').value=A.type||'初次擬訂';$('a1Phone').value=A.phone||'';$('a1Visit').value=A.visit||'';$('a1With').value=A.with||'';$('a1Diff').value=A.diff||'';
+['a1Type','a1Phone','a1Visit','a1With','a1Diff'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{W.aa=Object.assign(W.aa||{},{type:$('a1Type').value,phone:$('a1Phone').value,visit:$('a1Visit').value,with:$('a1With').value,diff:$('a1Diff').value});touch()})));
+$('a1Co').addEventListener('change',()=>{setCo($('a1Co').checked)});
+function renderAA01(){const A=W.aa||{};$('a1Co').checked=!!A.co;$('a1CoInfo').innerHTML=A.co?`<div class="note">評估用照專截圖 ${(W.coShots||[]).length} 張。<button class="btn sm sec" data-go="assess">到現況評估看截圖</button></div>`:'';$('a1Type').value=A.type||'初次擬訂';$('a1Phone').value=A.phone||'';$('a1Visit').value=A.visit||'';$('a1With').value=A.with||'';$('a1Diff').value=A.diff||'';
   const L=recsAsc(W);$('planAA').innerHTML=L.length?`<div class="note">已有 ${L.length} 筆 AA02 紀錄，最近一筆 ${esc(L[L.length-1].date)}。<button class="btn sm sec" data-go="aa02">看 AA02 紀錄</button></div>`:'<div class="muted">計畫完成後，每月追蹤請到「五、AA02 照顧管理紀錄」新增，會自動帶出這份計畫的問題、目標和服務。</div>'}
 
 /* ---------- AA02 卡片 ---------- */
@@ -1450,6 +1629,7 @@ const sentences=t=>t.split(/[。；;！!？?\n]+/).map(x=>x.trim()).filter(x=>x.
 function simCheck(w,r){const p=prevRec(w,r);if(!p)return null;const a=recText(r),b=recText(p);if(a.replace(/\s/g,'').length<15)return null;
   const sim=similarity(a,b);if(sim<0.8)return null;const ps=new Set(sentences(b));return {sim,prev:p,same:[...new Set(sentences(a).filter(x=>ps.has(x)))]}}
 function simHtml(w,r){const c=simCheck(w,r);if(!c)return '';return `<div class="warn">這筆的文字和上一筆（${esc(c.prev.date||'')}）約 ${Math.round(c.sim*100)}% 相同。請確認是不是這個月的實際情形，有變化的地方再改一下。${c.same.length?'<br>相同的句子：'+c.same.slice(0,8).map(x=>`<mark>${esc(x)}</mark>`).join('、'):''}</div>`}
+function simBadge(w,r){const c=simCheck(w,r);return c?` <span class="pill sw">與上一筆相似 ${Math.round(c.sim*100)}%</span>`:''}
 function recSum(r){const g=(r.items||[]).filter(i=>i.kind==='goal'),c=s=>g.filter(i=>i.status===s).length;return `${esc(r.date||'日期未填')}${r.time?' '+esc(r.time):''}・${esc(r.method||'')}${r.who?'・'+esc(r.who):''}　<span class="pill">達成 ${c('達成')}／進行 ${c('進行中')}／未達 ${c('未達成')}／調整 ${c('需調整')}</span>`}
 function renderAA02(){
   const L=recsAsc(W),A=W.aa||{},items=planItems(W);
@@ -1459,7 +1639,7 @@ function renderAA02(){
   if(!openRecs.size&&L.length)openRecs.add(L[L.length-1].id);
   $('aaList').innerHTML=L.slice().reverse().map(r=>{const pv=prevRec(W,r),no=L.findIndex(x=>x.id===r.id)+1;const pI=k=>pv&&(pv.items||[]).find(x=>x.key===k);
     const sv=(r.items||[]).filter(i=>i.kind==='svc'),gl=(r.items||[]).filter(i=>i.kind==='goal');
-    return `<details class="card rec" data-rid="${esc(r.id)}"${openRecs.has(r.id)?' open':''}><summary><b>第 ${no} 筆</b>　<span class="rs">${recSum(r)}</span></summary><div class="simw">${simHtml(W,r)}</div>
+    return `<details class="card rec" data-rid="${esc(r.id)}"${openRecs.has(r.id)?' open':''}><summary><b>第 ${no} 筆</b>　<span class="rs">${recSum(r)}</span><span class="sb">${simBadge(W,r)}</span></summary><div class="simw">${simHtml(W,r)}</div>
     <div class="row" style="margin-top:8px"><div><label class="f">日期</label><input type="date" data-f="date" value="${esc(r.date||'')}"></div><div><label class="f">時間</label><input type="time" data-f="time" value="${esc(r.time||'')}"></div>
     <div><label class="f">方式</label><select data-f="method">${['電訪','家訪','視訊','其他'].map(m=>`<option${r.method===m?' selected':''}>${m}</option>`).join('')}</select></div>
     <div><label class="f">聯繫對象</label><input type="text" data-f="who" value="${esc(r.who||'')}" placeholder="例如 個案本人、女兒"></div>
@@ -1488,7 +1668,7 @@ $('aaList').addEventListener('click',async e=>{
 });
 $('aaList').addEventListener('input',e=>{
   const box=e.target.closest('[data-rid]');if(!box)return;const r=W.aa02.find(x=>x.id===box.dataset.rid);if(!r)return;
-  const sim=()=>{clearTimeout(box._st);box._st=setTimeout(()=>{box.querySelector('.simw').innerHTML=simHtml(W,r)},400)};
+  const sim=()=>{clearTimeout(box._st);box._st=setTimeout(()=>{box.querySelector('.simw').innerHTML=simHtml(W,r);box.querySelector('.sb').innerHTML=simBadge(W,r);const nx=recsAsc(W).find(x=>prevRec(W,x)&&prevRec(W,x).id===r.id);const nb=nx&&$('aaList').querySelector(`[data-rid="${nx.id}"]`);if(nb){nb.querySelector('.simw').innerHTML=simHtml(W,nx);nb.querySelector('.sb').innerHTML=simBadge(W,nx)}},400)};
   if(e.target.hasAttribute('data-note')){const it=r.items.find(x=>x.key===e.target.closest('[data-k]').dataset.k);if(it)it.note=e.target.value;sim();touch();return}
   const f=e.target.dataset.f;if(!f)return;r[f]=e.target.value;
   if(f==='cms'){const last=recsAsc(W).slice(-1)[0];if(last&&last.id===r.id&&W.profile.cms!==r.cms){W.profile.cms=r.cms;fillCaseForm();syncCalcProfile();chip();toast('個案的 CMS 等級也改成第 '+r.cms+' 級')}}
@@ -1636,7 +1816,7 @@ async function renderSetting(){
 /* =========================================================
    十三、啟動
    ========================================================= */
-function loadWorkToForms(){renderAssess();syncCalcProfile();renderCalc();renderGoals();renderPlan();}
+function loadWorkToForms(){renderAssess();renderCo();syncCalcProfile();renderCalc();renderGoals();renderPlan();}
 (async function init(){
   try{db=await openDB()}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="bad">這個瀏覽器無法使用本機資料庫（可能是無痕模式或直接開檔案）。可以試算，但資料無法保存。</div>')}
   if(db){await loadRes();await renderCases()}
