@@ -94,6 +94,53 @@ pre.out{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;z-index:99;pointer-events:none}
 .toast.on{opacity:1}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
+/* 卡片首頁 */
+header .back{background:transparent;border:0;color:#fff;font-size:26px;line-height:1;padding:0 8px 0 0;cursor:pointer;font-family:inherit;display:none}
+body.sub header .back{display:inline-block}
+header .ttl{display:flex;align-items:center;min-width:0;flex:1}
+header .ttl h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .prog{font-size:12px;opacity:.9;white-space:nowrap}
+nav{display:none!important}
+.homebar{display:flex;gap:8px;align-items:center}
+.homebar input{flex:1}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 14px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:110px;text-align:left;font-family:inherit;color:var(--brown)}
+.tile .tt{font-size:17px;font-weight:800;line-height:1.35}
+.tile .st{font-size:14px;color:var(--muted);margin-top:10px}
+.tile.done{border-color:var(--orange)}
+.tile.done .st{color:var(--orange)}
+.tile.wide{grid-column:1/-1;min-height:84px}
+.tile:active{background:var(--soft)}
+.sres{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden}
+.sres button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 12px;font-size:15px;font-family:inherit;color:var(--brown);cursor:pointer}
+.sres button small{display:block;color:var(--muted);font-size:12px}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,60%{background:#FFE7C2;box-shadow:0 0 0 4px #FFE7C2}100%{background:transparent;box-shadow:none}}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bottombar .info{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bottombar .btn{padding:12px 22px;font-size:17px;font-weight:700;border-radius:14px;white-space:nowrap}
+main{padding-bottom:110px}
+.toast{bottom:96px}
+.cmp{border-top:1px solid var(--line);padding:8px 0}
+.cmp .lb{font-weight:600}
+.cmp .lb small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-family:inherit;color:var(--brown);cursor:pointer}
+.seg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.seg button.on[data-st="達成"],.seg button.on[data-st="使用中"]{background:#4B3621;border-color:#4B3621}
+.seg button.on[data-st="進行中"],.seg button.on[data-st="部分使用"]{background:#E6AF2E;border-color:#E6AF2E;color:#4B3621}
+.seg button.on[data-st="需調整"]{background:#F3C9B8;border-color:#F3C9B8;color:#4B3621}
+details.rec>summary{cursor:pointer;list-style:none;line-height:1.6}
+details.rec>summary::-webkit-details-marker{display:none}
+details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px}
+.chart{overflow-x:auto;margin:8px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
+.chart svg{max-width:100%;height:auto;display:block}
+.simw mark{background:#FFE7C2;color:inherit;padding:0 2px;border-radius:3px}
+.tl{font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+#printArea .pchart{margin:6px 0;page-break-inside:avoid}
+#printArea .pchart svg{width:100%;height:auto}
+@media (min-width:720px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media print{.bottombar{display:none!important}}
 @media (min-width:720px){.grid-adl{grid-template-columns:1fr 1fr;column-gap:24px}}
 @media print{
   header,nav,.btns,.no-print,footer{display:none!important}
@@ -117,7 +164,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
 <body>
 <header>
   <div class="top">
-    <h1>A 個管工作台 <span style="font-weight:400;font-size:12px;opacity:.85">試用版</span></h1>
+    <div class="ttl"><button class="back" id="btnBack" aria-label="回到總覽">‹</button><h1 id="hTitle">A 個管工作台</h1></div>
     <div class="case-chip" id="caseChip">未選個案</div>
   </div>
   <nav id="nav">
@@ -133,8 +180,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
 
 <main>
 
+<!-- ============ 總覽（卡片） ============ -->
+<section class="page on" id="p-home">
+  <div class="homebar"><input type="text" id="qSearch" placeholder="搜尋題目…（例如：洗澡、跌倒、BA07）" autocomplete="off"></div>
+  <div class="sres" id="qRes" style="display:none"></div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
 <!-- ============ 個案 ============ -->
-<section class="page on" id="p-cases">
+<section class="page" id="p-cases">
   <div class="card">
     <h2>個案清單</h2>
     <div class="note">資料只存在這台裝置的瀏覽器裡，不會上傳任何伺服器。建議用代號（例如 A-1203）記錄，不必填身分證字號或完整地址。</div>
@@ -206,6 +260,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
     <div class="row" style="margin-top:8px">
       <div><label class="f">個案與家屬期待</label><textarea id="nWish" placeholder="例如：希望能自己走到客廳、減輕女兒負擔"></textarea></div>
       <div><label class="f">其他</label><textarea id="nOther"></textarea></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label class="f">巴氏量表總分（0–100，選填，有做才填）</label><input type="number" id="nBarthel" min="0" max="100" step="5" inputmode="numeric" placeholder="例如 60"></div>
+      <div class="muted" style="align-self:end">填了會畫進結案的變化圖。</div>
     </div>
     <div class="btns"><button class="btn" data-go="goals">下一步：照顧目標 →</button></div>
   </div>
@@ -287,6 +345,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
   </div>
 
   <div class="card">
+    <h2>A 單位照顧管理（AA01、AA02）</h2>
+    <div class="row"><div><label class="f">本月申報</label><select id="aaMonth"><option value="AA01">AA01 照顧計畫擬訂與服務連結</option><option value="AA02">AA02 照顧管理</option><option value="none">本月不申報</option></select></div></div>
+    <div class="sum-grid" id="sumAA" style="margin-top:10px"></div>
+    <div class="note">不扣長照服務給付額度，也免部分負擔，家屬不用付，所以不算進上面的額度。AA01 與 AA02 同一個月不能同時申報。兩碼合計每位專任個管每月 120 組內全額給付，超過的每組減價 10%，最多 150 組；兼任個管減半。依給付辦法附表四。</div>
+  </div>
+
+  <div class="card">
     <h2>給家屬看的說明</h2>
     <pre class="out" id="familyText"></pre>
     <div class="btns"><button class="btn sec" id="btnCopyFamily">複製文字</button><button class="btn" data-go="plan">下一步：產生照顧計畫 →</button></div>
@@ -295,6 +360,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
 
 <!-- ============ 照顧計畫 ============ -->
 <section class="page" id="p-plan">
+  <div class="card">
+    <h2>AA01 照顧計畫擬訂與服務連結</h2>
+    <div class="row">
+      <div><label class="f">擬訂類型</label><select id="a1Type"><option>初次擬訂</option><option>每 6 個月家訪重新擬訂</option><option>複評等級異動後重新擬訂</option></select></div>
+      <div><label class="f">電聯日期</label><input type="date" id="a1Phone"></div>
+      <div><label class="f">家訪日期</label><input type="date" id="a1Visit"></div>
+      <div><label class="f">偕同訪視者（選填）</label><input type="text" id="a1With" placeholder="例如 照專、B 單位督導"></div>
+    </div>
+    <div style="margin-top:8px"><label class="f">與照專建議不一致之說明（選填）</label><textarea id="a1Diff" rows="2"></textarea></div>
+    <div class="muted" style="margin-top:6px">AA01 給付 1,700 元（原民區或離島 2,040 元），不扣額度、免部分負擔。這些欄位會寫進照顧計畫的開頭。</div>
+    <div id="planAA" style="margin-top:6px"></div>
+  </div>
   <div class="card">
     <h2>照顧計畫（草稿）</h2>
     <div class="note">依現況評估、照顧目標、費用試算自動組成。按「重新產生」會覆蓋下方文字；產生後可直接修改，修改的內容會存在個案裡。</div>
@@ -306,6 +383,52 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
   </div>
   <div class="card">
     <textarea id="planText" style="min-height:520px;font-size:15px;line-height:1.7"></textarea>
+  </div>
+</section>
+
+<!-- ============ AA02 ============ -->
+<section class="page" id="p-aa02">
+  <div class="card">
+    <h2>AA02 照顧管理紀錄</h2>
+    <div class="note">每月追蹤一次。每筆紀錄自動帶出照顧計畫的照顧問題、目標和核定服務，逐項標狀態並寫備註。新增時會沿用上一筆的狀態和備註，只要改有變化的地方。欄位參考桃園市衛生局「A 單位登載 AA01 及 AA02 服務紀錄內容」。</div>
+    <div id="aaLink"></div>
+    <div class="btns"><button class="btn" id="btnNewAA02">＋ 新增一筆紀錄</button><button class="btn sec" id="btnWordAA02">匯出全部 AA02 Word</button><button class="btn sec" id="btnPdfAA02">存成 PDF</button></div>
+  </div>
+  <div class="card"><h2>各目標歷次狀態</h2><div id="aaTimeline"></div></div>
+  <div id="aaList"></div>
+</section>
+
+<!-- ============ 結案 ============ -->
+<section class="page" id="p-close">
+  <div class="card">
+    <h2>結案資料</h2>
+    <div class="row">
+      <div><label class="f">結案日期</label><input type="date" id="clDate"></div>
+      <div><label class="f">結案原因</label><select id="clReason"></select></div>
+      <div><label class="f">原因說明（選填）</label><input type="text" id="clReasonNote" placeholder="例如 入住○○護理之家"></div>
+    </div>
+    <h3>各目標最終狀態</h3>
+    <div class="muted" id="closeFrom"></div>
+    <div id="closeItems"></div>
+    <div class="btns"><button class="btn ghost sm" id="btnCloseFill">重新帶入最後一筆 AA02</button></div>
+    <div style="margin-top:8px"><label class="f">服務摘要</label><textarea id="clSummary" rows="4" placeholder="可按下方按鈕依紀錄產生草稿"></textarea></div>
+    <div class="btns"><button class="btn ghost sm" id="btnSummaryDraft">依紀錄產生服務摘要</button></div>
+    <div style="margin-top:8px"><label class="f">轉介去向</label><textarea id="clRefer" rows="2" placeholder="例如 轉介○○護理之家；提供家庭照顧者支持據點資訊"></textarea></div>
+  </div>
+  <div class="card">
+    <h2>總結變化</h2>
+    <div class="muted" id="chgSrc"></div>
+    <div id="chgTable"></div>
+    <h3>變化圖</h3>
+    <div id="chgCharts"></div>
+    <h3>文字總結</h3>
+    <div class="muted">依上面的資料自動產生草稿，可以直接改。改過之後不會再被自動覆蓋。</div>
+    <textarea id="clStory" rows="7"></textarea>
+    <div class="btns"><button class="btn ghost sm" id="btnStory">依資料重新產生草稿</button></div>
+  </div>
+  <div class="card">
+    <div id="closeState"></div>
+    <div class="btns"><button class="btn" id="btnCloseCase">標記為已結案</button><button class="btn sec" id="btnWordClose">匯出結案紀錄 Word</button><button class="btn sec" id="btnPdfClose">存成 PDF</button></div>
   </div>
 </section>
 
@@ -342,9 +465,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
 <section class="page" id="p-setting">
   <div class="card">
     <h2>匯出報表（Word / PDF）</h2>
-    <div class="note">把個案的照顧計畫匯出成 Word 或 PDF，可以存檔、列印或交給同事。沒產生過計畫的個案，會依目前的評估與試算自動產生。</div>
+    <div class="note">把個案的照顧計畫、AA02 紀錄和結案紀錄匯出成 Word 或 PDF，可以存檔、列印或交給同事。沒產生過計畫的個案，會依目前的評估與試算自動產生。</div>
     <div class="row">
       <div><label class="f">匯出範圍</label><select id="rptScope"><option value="cur">目前開啟的個案</option><option value="all">全部個案（每位一頁起）</option></select></div>
+      <div><label class="f">內容</label><select id="rptPart"><option value="full">完整紀錄（計畫＋AA02＋結案）</option><option value="plan">只有照顧計畫</option><option value="aa02">只有 AA02 紀錄</option><option value="close">只有結案紀錄</option></select></div>
     </div>
     <div class="btns">
       <button class="btn" id="btnWordAll">下載 Word</button>
@@ -391,7 +515,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
 </section>
 
 </main>
-<footer>A 個管工作台 試用版 v1.3.0（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<footer>A 個管工作台 試用版 v1.5.0（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<div class="bottombar no-print"><div class="info" id="bbInfo">未選個案</div><button class="btn" id="btnBottomWord">匯出 Word</button></div>
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(40,25,15,.45);z-index:100;align-items:center;justify-content:center;padding:16px">
@@ -629,7 +754,9 @@ function blankWork(){return{
   adl:{},iadl:{},flags:{},notes:{living:'',health:'',wish:'',other:''},
   problems:[],goalsBy:{},otherProb:'',goals:{short:'',mid:'',long:''},
   svc:{},resp:{},trans:{trips:0,price:''},ef:{group:'1',amt:0,fa:0,used:0},
-  plan:{refer:'',memo:'',text:''}
+  plan:{refer:'',memo:'',text:''},scale:{barthel:''},
+  aa:{type:'初次擬訂',phone:'',visit:'',with:'',diff:''},aaMonth:'auto',aa02:[],openSnap:null,
+  close:{date:'',reason:'',reasonNote:'',final:{},summary:'',refer:'',story:'',storyEdited:false}
 }}
 let cur = null;           // 目前個案（null 表示未建檔試算）
 let W = blankWork();      // 工作中的資料
@@ -640,8 +767,74 @@ let onlyUsed = false;
 /* =========================================================
    五、畫面切換
    ========================================================= */
-function go(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));window.scrollTo(0,0);if(p==='goals')renderGoals();if(p==='calc')renderCalc();if(p==='plan'){if(!W.plan.text)genPlan();renderPlan()}if(p==='res')renderRes();if(p==='setting')renderSetting()}
+const SECT=[
+  {p:'cases',t:'個案與基本設定'},
+  {p:'assess',t:'一、現況評估'},
+  {p:'goals',t:'二、照顧問題與目標'},
+  {p:'calc',t:'三、費用試算'},
+  {p:'plan',t:'四、照顧計畫（AA01）'},
+  {p:'aa02',t:'五、AA02 照顧管理紀錄'},
+  {p:'close',t:'六、結案紀錄'},
+  {p:'res',t:'社會資源'},
+  {p:'setting',t:'備份與說明'},
+];
+let curPage='home';
+function go(p){curPage=p;document.body.classList.toggle('sub',p!=='home');const sec=SECT.find(x=>x.p===p);$('hTitle').textContent=sec?sec.t:'A 個管工作台';if(p==='home'){renderHome()}go0(p)}
+function go0(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));window.scrollTo(0,0);if(p==='goals')renderGoals();if(p==='calc')renderCalc();if(p==='plan'){if(!W.plan.text)genPlan();renderPlan()}if(p==='aa02')renderAA02();if(p==='close')renderClose();if(p==='res')renderRes();if(p==='setting')renderSetting()}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
+$('btnBack').onclick=()=>go('home');
+$('btnBottomWord').onclick=()=>exportWord('cur','full');
+/* 總覽卡片：每區已填幾項 */
+const filled=v=>v!==undefined&&v!==null&&String(v)!=='';
+function progress(){
+  const adl=ADL.filter(([k])=>filled(W.adl[k])).length, iadl=IADL.filter(([k])=>filled(W.iadl[k])).length;
+  const flags=Object.values(W.flags||{}).filter(Boolean).length;
+  const n=W.problems.length, gDone=W.problems.reduce((a,k)=>a+['short','mid','long'].filter(t=>filled((W.goalsBy[k]||{})[t])).length,0);
+  let r=null;try{r=calc()}catch(e){}
+  const lines=r?r.care.lines.length:0, pct=r&&r.care.quota?Math.round(r.care.total/r.care.quota*100):0;
+  return {adl,iadl,flags,n,gDone,lines,pct,r};
+}
+async function renderHome(){
+  const g=progress();const all=db?await dbAll('cases'):[];
+  const lb=db?await dbGet('meta','lastBackup'):null;
+  const T=[
+    {p:'cases',t:'個案與基本設定',st:cur?`使用中：${cur.code}${cur.name?'・'+cur.name:''}`:`未選個案・共 ${all.length} 位`,done:!!cur,wide:true},
+    {p:'assess',t:'一、現況評估',st:`已填 ${g.adl+g.iadl} / ${ADL.length+IADL.length} 題${g.flags?`・勾選 ${g.flags} 項`:''}`,done:g.adl+g.iadl===ADL.length+IADL.length},
+    {p:'goals',t:'二、照顧問題與目標',st:g.n?`${g.n} 項問題・目標已填 ${g.gDone} / ${g.n*3}`:'尚未選擇問題',done:g.n>0&&g.gDone===g.n*3},
+    {p:'calc',t:'三、費用試算',st:g.lines?`${g.lines} 項服務・額度用 ${g.pct}%`:'尚未安排服務',done:g.lines>0},
+    {p:'plan',t:'四、照顧計畫（AA01）',st:W.plan.text?(W.plan._edited?'已產生・已修改':'已產生')+((W.aa||{}).visit?'・家訪 '+W.aa.visit.slice(5).replace('-','/'):''):'尚未產生',done:!!W.plan.text},
+    {p:'aa02',t:'五、AA02 照顧管理紀錄',st:W.aa02.length?`${W.aa02.length} 筆・最近 ${recsAsc(W).slice(-1)[0].date||''}`:'尚無紀錄',done:false},
+    {p:'close',t:'六、結案紀錄',st:cur&&cur.closed?`已結案 ${cur.closedAt||''}`:(W.close.date||W.close.reason?'草稿中':'未結案'),done:!!(cur&&cur.closed)},
+    {p:'res',t:'社會資源',st:`${resources.length} 筆資源`,done:false},
+    {p:'setting',t:'備份與說明',st:`上次備份：${lb?lb.at.slice(0,10):'尚未備份'}`,done:false},
+  ];
+  $('tiles').innerHTML=T.map(x=>`<button class="tile${x.done?' done':''}${x.wide?' wide':''}" data-tile="${x.p}"><div class="tt">${esc(x.t)}</div><div class="st">${esc(x.st)}</div></button>`).join('');
+  const done=T.slice(0,5).filter(x=>x.done).length;
+  $('bbInfo').textContent=(cur?cur.code+(cur.name?'・'+cur.name:''):'未建檔試算')+(cur&&cur.closed?'（已結案）':'')+`　計畫完成 ${done} / 5 區`;
+}
+$('tiles').addEventListener('click',e=>{const t=e.target.closest('[data-tile]');if(t)go(t.dataset.tile)});
+/* 搜尋題目：在各區的題目、勾選項、服務代碼與照顧問題裡找 */
+function searchIndex(){
+  const out=[];
+  SECT.forEach(({p,t})=>{const sec=$('p-'+p);if(!sec)return;
+    sec.querySelectorAll('h2,label.f,.adl-item>span,.chk label,.svc .nm,.prob .hd span').forEach(el=>{const tx=el.textContent.replace(/\s+/g,' ').replace('建議','').trim();if(tx)out.push({p,t,el,tx})})});
+  return out;
+}
+function runSearch(){
+  const q=$('qSearch').value.trim();const box=$('qRes');
+  if(!q){box.style.display='none';box.innerHTML='';return}
+  if(!$('svcBox').innerHTML)renderCalc();if(!$('probPick').innerHTML)renderGoals();
+  const hits=searchIndex().filter(x=>x.tx.toLowerCase().includes(q.toLowerCase())).slice(0,20);
+  box._hits=hits;box.style.display='block';
+  box.innerHTML=hits.length?hits.map((h,i)=>`<button data-hit="${i}">${esc(h.tx.slice(0,60))}<small>${esc(h.t)}</small></button>`).join(''):'<div class="muted" style="padding:10px 12px">找不到「'+esc(q)+'」</div>';
+}
+$('qSearch').addEventListener('input',runSearch);
+$('qRes').addEventListener('click',e=>{const b=e.target.closest('[data-hit]');if(!b)return;const h=$('qRes')._hits[Number(b.dataset.hit)];if(!h)return;
+  go(h.p);
+  setTimeout(()=>{let el=h.el;if(!document.body.contains(el)){el=[...$('p-'+h.p).querySelectorAll('*')].find(x=>x.children.length===0&&x.textContent.includes(h.tx.slice(0,8)))||null}
+    if(!el)return;const blk=el.closest('.adl-item,.chk label,.svc,.prob,label.f')||el;const tgt=blk.matches&&blk.matches('label.f')?blk.parentNode:blk;
+    try{tgt.scrollIntoView({block:'center'})}catch(e){}tgt.classList.remove('flash');void tgt.offsetWidth;tgt.classList.add('flash')},60);
+});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
 
 /* 頁內對話框（取代瀏覽器的 confirm/prompt，嵌入網頁時也能用） */
@@ -654,7 +847,7 @@ function askForm(title,fields){return new Promise(done=>{
 })}
 async function ask(msg){return !!(await askForm(msg,[]))}
 async function askText(msg,def){const r=await askForm(msg,[['v','',def||'']]);return r?r.v:null}
-function chip(){$('caseChip').textContent=cur?(cur.code+(cur.name?'・'+cur.name:'')+'　CMS '+W.profile.cms):'未建檔試算'}
+function chip(){if(curPage==='home'&&$('tiles'))renderHome();$('caseChip').textContent=cur?(cur.code+(cur.name?'・'+cur.name:'')+'　CMS '+W.profile.cms+(cur.closed?'　已結案':'')):'未建檔試算'}
 
 /* 自動存檔（有選個案時） */
 let saveTimer;
@@ -668,7 +861,7 @@ async function renderCases(){
   const all=(await dbAll('cases')).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
   const q=$('caseSearch').value.trim();
   const list=all.filter(c=>!q||(c.code+' '+(c.name||'')).includes(q));
-  $('caseList').innerHTML=list.length?list.map(c=>`<div class="it"><div><div class="t">${esc(c.code)}${c.name?'・'+esc(c.name):''}<span class="pill">CMS ${esc(c.work?.profile?.cms||'')}</span></div><div class="s">最後更新 ${esc((c.updatedAt||'').slice(0,10))}・訪視 ${(c.visits||[]).length} 次</div></div><button class="btn sm ${cur&&cur.id===c.id?'':'sec'}" data-open="${esc(c.id)}">${cur&&cur.id===c.id?'使用中':'開啟'}</button></div>`).join(''):'<div class="muted" style="padding:10px 0">還沒有個案。按「新增個案」開始，或直接試算。</div>';
+  $('caseList').innerHTML=list.length?list.map(c=>`<div class="it"><div><div class="t">${esc(c.code)}${c.name?'・'+esc(c.name):''}<span class="pill">CMS ${esc(c.work?.profile?.cms||'')}</span>${c.closed?'<span class="pill">已結案</span>':''}</div><div class="s">最後更新 ${esc((c.updatedAt||'').slice(0,10))}・訪視 ${(c.visits||[]).length} 次</div></div><button class="btn sm ${cur&&cur.id===c.id?'':'sec'}" data-open="${esc(c.id)}">${cur&&cur.id===c.id?'使用中':'開啟'}</button></div>`).join(''):'<div class="muted" style="padding:10px 0">還沒有個案。按「新增個案」開始，或直接試算。</div>';
 }
 $('caseSearch').addEventListener('input',renderCases);
 $('caseList').addEventListener('click',async e=>{const b=e.target.closest('[data-open]');if(!b)return;await openCase(b.dataset.open)});
@@ -677,20 +870,20 @@ async function openCase(id){
   cur=await dbGet('cases',id); if(!cur)return;
   W=migrateProblems(Object.assign(blankWork(),JSON.parse(JSON.stringify(cur.work||{}))));
   fillCaseForm(); loadWorkToForms(); chip(); renderCases(); renderVisits(); $('caseEdit').style.display='block';
-  toast('已開啟 '+cur.code);
+  toast('已開啟 '+cur.code);go('home');
 }
 function fillCaseForm(){
   $('cCode').value=cur?cur.code:''; $('cName').value=cur?(cur.name||''):''; $('cDate').value=cur?(cur.firstDate||''):today();
   $('cCms').value=W.profile.cms;$('cCat').value=W.profile.cat;$('cZone').value=W.profile.zone;$('cRemote').value=W.profile.remote;$('cForeign').value=W.profile.foreign;
 }
 $('btnNewCase').onclick=async()=>{if(cur)await saveWork();cur=null;W=blankWork();fillCaseForm();$('cDate').value=today();loadWorkToForms();chip();renderVisits();$('caseEdit').style.display='block';$('cCode').focus();renderCases()};
-$('btnScratch').onclick=async()=>{if(cur)await saveWork();cur=null;W=blankWork();loadWorkToForms();chip();$('caseEdit').style.display='none';renderCases();go('calc')};
+$('btnScratch').onclick=async()=>{if(cur)await saveWork();cur=null;W=blankWork();loadWorkToForms();chip();$('caseEdit').style.display='none';renderCases();go('home')};
 $('btnSaveCase').onclick=async()=>{
   const code=$('cCode').value.trim(); if(!code){toast('請填個案代號');return}
   readProfileFromCase();
   if(!cur){cur={id:uid(),createdAt:new Date().toISOString(),visits:[]}}
   cur.code=code; cur.name=$('cName').value.trim(); cur.firstDate=$('cDate').value;
-  await saveWork(); chip(); renderCases(); renderVisits(); toast('已儲存');
+  const isNew=!cur.updatedAt; await saveWork(); chip(); renderCases(); renderVisits(); toast('已儲存');if(isNew)go('home');
 };
 function readProfileFromCase(){W.profile={cms:$('cCms').value,cat:$('cCat').value,zone:$('cZone').value,remote:$('cRemote').value,foreign:$('cForeign').value}}
 ['cCms','cCat','cZone','cRemote','cForeign'].forEach(id=>$(id).addEventListener('change',()=>{readProfileFromCase();syncCalcProfile();chip();touch()}));
@@ -699,7 +892,7 @@ $('btnVisit').onclick=async()=>{
   if(!cur){toast('請先儲存個案');return}
   const r=await askForm('記一次訪視',[['type','類型（例如：初評、複評、電訪、家訪）','家訪'],['note','簡短紀錄（選填）','',true]]); if(!r)return;
   const type=r.type||'家訪', note=r.note||'';
-  cur.visits=cur.visits||[]; cur.visits.unshift({id:uid(),date:today(),type,note,snap:JSON.parse(JSON.stringify(W))});
+  cur.visits=cur.visits||[]; const snap=JSON.parse(JSON.stringify(W));delete snap.aa02;delete snap.close;delete snap.openSnap;cur.visits.unshift({id:uid(),date:today(),type,note,snap});
   await saveWork(); renderVisits(); renderCases(); toast('已保存這次訪視');
 };
 function renderVisits(){
@@ -708,7 +901,7 @@ function renderVisits(){
 }
 $('visitList').addEventListener('click',async e=>{
   const l=e.target.closest('[data-load]'),d=e.target.closest('[data-dv]');
-  if(l){const v=cur.visits.find(x=>x.id===l.dataset.load);if(!v)return;if(!await ask('用 '+v.date+' 的內容取代目前的評估、目標與服務？'))return;W=migrateProblems(Object.assign(blankWork(),JSON.parse(JSON.stringify(v.snap))));loadWorkToForms();fillCaseForm();await saveWork();chip();toast('已載入，可直接修改')}
+  if(l){const v=cur.visits.find(x=>x.id===l.dataset.load);if(!v)return;if(!await ask('用 '+v.date+' 的內容取代目前的評估、目標與服務？'))return;const keep={aa02:W.aa02,close:W.close,openSnap:W.openSnap,aa:W.aa};W=migrateProblems(Object.assign(blankWork(),JSON.parse(JSON.stringify(v.snap))));Object.assign(W,keep);loadWorkToForms();fillCaseForm();await saveWork();chip();toast('已載入，可直接修改')}
   if(d){if(!await ask('刪除這筆訪視紀錄？'))return;cur.visits=cur.visits.filter(x=>x.id!==d.dataset.dv);await saveWork();renderVisits();renderCases()}
 });
 
@@ -720,7 +913,7 @@ function renderAssess(){
   $('adlBox').innerHTML=ADL.map(([k,t])=>`<div class="adl-item"><span>${t}</span><select data-adl="${k}">${selHtml(ADL_LV,W.adl[k]||'')}</select></div>`).join('');
   $('iadlBox').innerHTML=IADL.map(([k,t])=>`<div class="adl-item"><span>${t}</span><select data-iadl="${k}">${selHtml(IADL_LV,W.iadl[k]||'')}</select></div>`).join('');
   $('flagBox').innerHTML=Object.entries(FLAGS).map(([g,items])=>`<h3>${g}</h3><div class="chk">${items.map(([k,t])=>`<label class="${W.flags[k]?'on':''}"><input type="checkbox" data-flag="${k}"${W.flags[k]?' checked':''}>${t}</label>`).join('')}</div>`).join('');
-  $('nLiving').value=W.notes.living;$('nHealth').value=W.notes.health;$('nWish').value=W.notes.wish;$('nOther').value=W.notes.other;
+  $('nBarthel').value=(W.scale||{}).barthel||'';$('nLiving').value=W.notes.living;$('nHealth').value=W.notes.health;$('nWish').value=W.notes.wish;$('nOther').value=W.notes.other;
 }
 document.getElementById('p-assess').addEventListener('change',async e=>{
   const t=e.target;
@@ -729,6 +922,7 @@ document.getElementById('p-assess').addEventListener('change',async e=>{
   else if(t.dataset.flag){W.flags[t.dataset.flag]=t.checked;t.parentElement.classList.toggle('on',t.checked); if(t.dataset.flag==='fw'&&t.checked&&W.profile.foreign!=='1'&&await ask('要把「外籍看護家庭」套用到費用試算嗎？（額度改為 30%）')){W.profile.foreign='1';fillCaseForm();syncCalcProfile()}}
   touch();
 });
+$('nBarthel').addEventListener('input',()=>{let v=$('nBarthel').value;if(v!==''){v=String(Math.max(0,Math.min(100,Number(v)||0)))}W.scale={barthel:v};touch()});
 ['nLiving','nHealth','nWish','nOther'].forEach(id=>$(id).addEventListener('input',()=>{W.notes={living:$('nLiving').value,health:$('nHealth').value,wish:$('nWish').value,other:$('nOther').value};touch()}));
 
 /* =========================================================
@@ -792,6 +986,7 @@ $('svcBox').addEventListener('input',e=>{const c=e.target.dataset.svc;if(!c)retu
 $('respBox').addEventListener('input',e=>{const c=e.target.dataset.resp;if(!c)return;const v=Math.max(0,Number(e.target.value)||0);if(v)W.resp[c]=v;else delete W.resp[c];updateCalc();touch()});
 ['tTrips','tPrice'].forEach(id=>$(id).addEventListener('input',()=>{W.trans={trips:Number($('tTrips').value)||0,price:$('tPrice').value};updateCalc();touch()}));
 ['eGroup','eAmt','eFa','eUsed'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{W.ef={group:$('eGroup').value,amt:Number($('eAmt').value)||0,fa:Number($('eFa').value)||0,used:Number($('eUsed').value)||0};updateCalc();touch()})));
+$('aaMonth').addEventListener('change',()=>{W.aaMonth=$('aaMonth').value;updateCalc();touch()});
 $('btnOnlyUsed').onclick=()=>{onlyUsed=!onlyUsed;$('btnOnlyUsed').textContent=onlyUsed?'顯示全部項目':'只顯示已填項目';renderSvcList()};
 $('btnClearSvc').onclick=async()=>{if(await ask('把照顧及專業服務次數全部歸零？')){W.svc={};renderSvcList();updateCalc();touch()}};
 
@@ -817,7 +1012,9 @@ function calc(){
   const faOk=g2?Math.min(fa,RULE.efGroup2FaCap):fa, faOver=fa-faOk;
   const eAmt=aid+fa, eRate=RULE.copay.ef[cat], eWithin=Math.min(aid+faOk,eLeft), eOver=eAmt-eWithin;
   const ef={quota:eq,left:eLeft,amt:eAmt,rate:eRate,within:eWithin,over:eOver,faOver,g2,family:eWithin*eRate+eOver,gov:eWithin*(1-eRate)};
-  return{care,trans,resp,ef};
+  const am=W.aaMonth==='auto'||!W.aaMonth?(W.aa02&&W.aa02.length?'AA02':'AA01'):W.aaMonth;
+  const aa={code:am==='none'?'':am,price:am==='none'?0:aaPrice(am)};
+  return{care,trans,resp,ef,aa};
 }
 const pct=r=>(r*100).toFixed(0)+'%';
 function sumBox(items){return items.map(([k,v,hi])=>`<div class="sum${hi?' hi':''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
@@ -837,6 +1034,7 @@ function updateCalc(){
   const e=r.ef;
   $('sumEF').innerHTML=sumBox([['3 年額度',fmt(e.quota)],['剩餘額度',fmt(e.left)],['部分負擔比率',pct(e.rate)],['超額自費',fmt(e.over)],['家屬約付',fmt(e.family),1]]);
   $('efNote').innerHTML=(e.g2?'<div class="note">第二組與第一組只能擇一。115/6/30 前已獲第一組給付者，須自該照顧計畫核定日起滿 3 年才能申請第二組。</div>':'')+(e.faOver?`<div class="warn">第二組的居家無障礙改善 3 年以 20,000 元為限，超過的 ${fmt(e.faOver)} 元需自費。</div>`:'');
+  const am=r.aa;$('aaMonth').value=am.code||'none';$('sumAA').innerHTML=sumBox(am.code?[['碼別',am.code],['給付價格',fmt(am.price)],['政府給付',fmt(am.price)],['家屬自付','0',1]]:[['本月','不申報'],['家屬自付','0',1]]);
   $('familyText').textContent=familyText(r);
 }
 function qtyTxt(l){return l.unit.startsWith('每')?`${l.q} 單位（${l.unit}）`:(l.unit.startsWith('組')?`${l.q} ${l.unit}`:`${l.q} ${l.unit}`)}
@@ -854,7 +1052,8 @@ function familyText(r){
   if(r.trans.total)L.push(`交通接送每月 ${W.trans.trips} 趟，家屬約付 ${fmt(r.trans.family)} 元。`);
   if(r.resp.total)L.push(`喘息服務全年預計 ${fmt(r.resp.total)} 元，家屬全年約付 ${fmt(r.resp.family)} 元。`);
   if(r.ef.amt)L.push(`輔具及居家無障礙預估 ${fmt(r.ef.amt)} 元，家屬約付 ${fmt(r.ef.family)} 元。`);
-  L.push('');L.push('以上為試算，實際金額以照顧管理中心核定及服務單位收費為準。');
+  L.push('');L.push('個案管理員的照顧管理費用（AA01、AA02）由政府支付，不扣額度，家屬不用付。');
+  L.push('以上為試算，實際金額以照顧管理中心核定及服務單位收費為準。');
   return L.join('\n');
 }
 $('btnCopyFamily').onclick=()=>copy($('familyText').textContent);
@@ -867,7 +1066,9 @@ function genPlan(){
   const r=calc(),c=r.care,p=W.profile,L=[];
   const who=cur?`${cur.code}${cur.name?'（'+cur.name+'）':''}`:'（未建檔）';
   L.push('照顧計畫');
-  L.push(`個案：${who}　擬定日期：${today()}`);
+  const A=W.aa||{};
+  L.push(`個案：${who}　擬定日期：${A.visit||today()}`);
+  L.push(`AA01：${A.type||'初次擬訂'}${A.phone?'；電聯 '+A.phone:''}${A.visit?'；家訪 '+A.visit:''}${A.with?'；偕同訪視：'+A.with:''}`);
   L.push('');
   L.push('一、基本狀況');
   L.push(`長照需要等級：第 ${p.cms} 級；部分負擔身分：${catName(p.cat)}${p.foreign==='1'?'；聘有外籍家庭看護工':''}。`);
@@ -896,6 +1097,7 @@ function genPlan(){
   if(r.resp.lines.length){L.push('喘息服務（全年）：'+r.resp.lines.map(l=>`${l.code} ${l.name.replace(/（.*?）/g,'')} ${l.q} 單位（每單位 ${l.unit}）`).join('、')+`，總額 ${fmt(r.resp.total)} 元，自付 ${fmt(r.resp.family)} 元。`)}
   if(r.ef.amt)L.push(`輔具及居家無障礙（第${W.ef.group==='2'?'二':'一'}組）：預估 ${fmt(r.ef.amt)} 元（輔具 ${fmt(W.ef.amt||0)}、無障礙改善 ${fmt(W.ef.fa||0)}），自付 ${fmt(r.ef.family)} 元。`);
   L.push(`家屬每月約付（照顧及專業＋交通）：${fmt(c.family+r.trans.family)} 元。`);
+  L.push(`A 單位照顧管理：AA01 照顧計畫擬訂與服務連結 ${fmt(aaPrice('AA01'))} 元（擬訂計畫當月），之後每月 AA02 照顧管理 ${fmt(aaPrice('AA02'))} 元；兩者不扣額度、免部分負擔，家屬不用付。`);
   L.push('');
   L.push('五、資源連結與轉介');
   const autoRes=[...new Set(W.problems.map(k=>PROBLEMS[k].res).filter(Boolean))];
@@ -905,11 +1107,14 @@ function genPlan(){
   L.push('');
   L.push('六、備註');
   L.push(W.plan.memo||'依個案狀況變化適時複評並調整計畫。');
+  if(A.diff)L.push('與照專建議不一致之說明：'+A.diff);
   L.push('');
   L.push(`※ 費用依《長期照顧服務申請及給付辦法》（114.6.19 修正、115.7.1 全部施行）附表試算，實際以照顧管理中心核定為準。`);
+  // 開案基準：還沒有 AA02 紀錄前（計畫擬訂階段）都跟著更新，有了 AA02 之後就固定
+  if(W.problems.length&&(!W.openSnap||!W.aa02.length))W.openSnap=Object.assign({date:A.visit||today(),problems:[...W.problems],svc:clone(W.svc),resp:clone(W.resp)},scoresOf(W),quotaOf(W));
   W.plan.text=L.join('\n'); touch();
 }
-function renderPlan(){$('pRefer').value=W.plan.refer;$('pMemo').value=W.plan.memo;$('planText').value=W.plan.text}
+function renderPlan(){renderAA01();$('pRefer').value=W.plan.refer;$('pMemo').value=W.plan.memo;$('planText').value=W.plan.text}
 $('btnGenPlan').onclick=async()=>{if(W.plan.text&&W.plan._edited&&!await ask('重新產生會覆蓋你修改過的文字，確定嗎？'))return;W.plan._edited=false;genPlan();renderPlan();toast('已產生')};
 $('planText').addEventListener('input',()=>{W.plan.text=$('planText').value;W.plan._edited=true;touch()});
 ['pRefer','pMemo'].forEach(id=>$(id).addEventListener('input',()=>{W.plan.refer=$('pRefer').value;W.plan.memo=$('pMemo').value;touch()}));
@@ -936,22 +1141,46 @@ function zipStore(files){
   const csize=central.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
   return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
-const isHead=(l,i)=>i===0?'title':(/^[一二三四五六七八九十]+、/.test(l)||l==='整體目標')?'head':'';
+const isHead=(l,i)=>i===0?'title':(/^[一二三四五六七八九十]+、/.test(l)||l==='整體目標'||/^【/.test(l))?'head':'';
+const CHART_RE=/^\[\[CHART:([\w-]+)\]\]$/;
+// SVG 轉 PNG（給 Word 用），在瀏覽器裡畫，不連網
+async function svgToPng(svg,w,h){
+  if(window.__svgToPng)return window.__svgToPng(svg,w,h);
+  try{const cv=document.createElement('canvas');const ctx=cv.getContext&&cv.getContext('2d');if(!ctx)return null;const k=2;cv.width=w*k;cv.height=h*k;
+    const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;setTimeout(no,5000);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+    ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+    const b=await new Promise(r=>cv.toBlob(r,'image/png'));return b?new Uint8Array(await b.arrayBuffer()):null}catch(e){return null}
+}
 const xesc=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function makeDocx(docs){
+async function makeDocx(docs,charts){
+  charts=charts||{};const media=[];
   const F='<w:rFonts w:ascii="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:cs="Microsoft JhengHei"/><w:lang w:eastAsia="zh-TW"/>';
   const para=(t,kind)=>{const sz=kind==='title'?34:kind==='head'?26:24,b=kind?'<w:b/>':'',jc=kind==='title'?'<w:jc w:val="center"/>':'',sp=kind==='head'?'<w:spacing w:before="200" w:after="60"/>':'<w:spacing w:after="40" w:line="360" w:lineRule="auto"/>';
     return `<w:p><w:pPr>${jc}${sp}</w:pPr>${t?`<w:r><w:rPr>${F}${b}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>`:''}</w:p>`};
-  const body=docs.map((txt,di)=>(di?'<w:p><w:r><w:br w:type="page"/></w:r></w:p>':'')+txt.split('\n').map((l,i)=>para(l,isHead(l,i))).join('')).join('');
-  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1077" w:bottom="1134" w:left="1077" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const pic=(n,cx,cy)=>`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="80" w:after="80"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="圖 ${n}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="chart${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  const parts=[];
+  for(let di=0;di<docs.length;di++){
+    if(di)parts.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+    const lines=docs[di].split('\n');
+    for(let i=0;i<lines.length;i++){const l=lines[i],m=l.match(CHART_RE);
+      if(m){const ch=charts[m[1]];if(!ch)continue;const png=await svgToPng(ch.svg,ch.w,ch.h);
+        if(png){const n=media.length+1;media.push({name:`word/media/chart${n}.png`,data:png});const cx=Math.round(Math.min(6.3,ch.w/100)*914400),cy=Math.round(cx*ch.h/ch.w);parts.push(pic(n,cx,cy))}
+        else parts.push(para('（這台裝置無法把圖表轉成圖片，請改用「存成 PDF」看圖）',''));continue}
+      parts.push(para(l,isHead(l,i)))}
+  }
+  const body=parts.join('');
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1077" w:bottom="1134" w:left="1077" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   return zipStore([
-    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
     {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
-    {name:'word/document.xml',data:doc}
+    {name:'word/document.xml',data:doc},
+    {name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+media.map((m,i)=>`<Relationship Id="rIdImg${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/chart${i+1}.png"/>`).join('')+'</Relationships>'},
+    ...media
   ]);
 }
-function printDocs(docs,title){
-  const html=docs.map(txt=>'<div class="pdoc">'+txt.split('\n').map((l,i)=>{const k=isHead(l,i);return k==='title'?`<h1>${esc(l)}</h1>`:k==='head'?`<h2>${esc(l)}</h2>`:`<p>${esc(l)||'&nbsp;'}</p>`}).join('')+'</div>').join('');
+function printDocs(docs,title,charts){
+  charts=charts||{};
+  const html=docs.map(txt=>'<div class="pdoc">'+txt.split('\n').map((l,i)=>{const m=l.match(CHART_RE);if(m)return charts[m[1]]?`<div class="pchart">${charts[m[1]].svg}</div>`:'';const k=isHead(l,i);return k==='title'?`<h1>${esc(l)}</h1>`:k==='head'?`<h2>${esc(l)}</h2>`:`<p>${esc(l)||'&nbsp;'}</p>`}).join('')+'</div>').join('');
   const area=$('printArea');area.innerHTML=html;const oldTitle=document.title;document.title=title;document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');document.title=oldTitle;area.innerHTML='';window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);
@@ -967,19 +1196,357 @@ async function planTextFor(c){
   return t;
 }
 const safeName=s=>String(s||'').replace(/[\\/:*?"<>|]/g,'').trim();
-async function reportDocs(scope){
-  if(scope==='all'){if(cur)await saveWork();const all=(await dbAll('cases')).sort((a,b)=>String(a.code).localeCompare(String(b.code),'zh-Hant'));if(!all.length){toast('還沒有個案');return null}const docs=[];for(const c of all)docs.push(await planTextFor(c));return {docs,name:`照顧計畫_全部個案_${today()}`}}
-  if(!cur&&!W.plan.text){genPlan();renderPlan()}
-  const t=cur?await planTextFor(cur):W.plan.text;if(!t){toast('請先產生計畫');return null}
-  return {docs:[t],name:`照顧計畫_${safeName(cur?cur.code+(cur.name?'_'+cur.name:''):'未建檔')}_${today()}`};
+async function caseDocs(c,part,opt,pre){
+  const w=workOf(c),out={docs:[],charts:{}},add=x=>{out.docs.push(x.text);Object.assign(out.charts,x.charts)};
+  if(part==='plan'||part==='full'){let t;if(!c||!c.id){if(!W.plan.text){genPlan();renderPlan()}t=W.plan.text}else t=await planTextFor(c);if(t)out.docs.push(t)}
+  if((part==='aa02'&&w.aa02.length)||(part==='full'&&w.aa02.length))add(aa02Text(w,c,opt,pre+'a'));
+  if(part==='close'||(part==='full'&&((c&&c.closed)||w.close.date)))add(closeText(w,c,pre+'c'));
+  return out;
 }
-async function exportWord(scope){const r=await reportDocs(scope);if(!r)return;const ok=await saveFile(r.name+'.docx',makeDocx(r.docs));toast(ok?'已下載 Word':'下載被取消或無法使用')}
-async function exportPdf(scope){const r=await reportDocs(scope);if(!r)return;printDocs(r.docs,r.name)}
-$('btnWordPlan').onclick=()=>exportWord('cur');
-$('btnPdfPlan').onclick=()=>exportPdf('cur');
-$('btnWordAll').onclick=()=>exportWord($('rptScope').value);
-$('btnPdfAll').onclick=()=>exportPdf($('rptScope').value);
+const PART_NAME={plan:'照顧計畫',aa02:'AA02紀錄',close:'結案紀錄',full:'個案紀錄'};
+async function reportDocs(scope,part,opt){
+  part=part||'plan';
+  if(scope==='all'){if(cur)await saveWork();const all=(await dbAll('cases')).sort((a,b)=>String(a.code).localeCompare(String(b.code),'zh-Hant'));if(!all.length){toast('還沒有個案');return null}
+    const R={docs:[],charts:{},name:`${PART_NAME[part]}_全部個案_${today()}`};let i=0;for(const c of all){const x=await caseDocs(c,part,null,'k'+(i++));R.docs.push(...x.docs);Object.assign(R.charts,x.charts)}return R.docs.length?R:(toast('沒有可匯出的內容'),null)}
+  if(part==='aa02'&&!W.aa02.length){toast('還沒有 AA02 紀錄');return null}
+  const c=cur||{code:'',name:''},x=await caseDocs(cur,part,opt,'k0');
+  if(!x.docs.length){toast('請先產生計畫');return null}
+  return {docs:x.docs,charts:x.charts,name:`${PART_NAME[part]}_${safeName(cur?cur.code+(cur.name?'_'+cur.name:''):'未建檔')}_${today()}`};
+}
+async function exportWord(scope,part,opt){const r=await reportDocs(scope,part,opt);if(!r)return;const ok=await saveFile(r.name+'.docx',await makeDocx(r.docs,r.charts));toast(ok?'已下載 Word':'下載被取消或無法使用')}
+async function exportPdf(scope,part,opt){const r=await reportDocs(scope,part,opt);if(!r)return;printDocs(r.docs,r.name,r.charts)}
+$('btnWordPlan').onclick=()=>exportWord('cur','plan');
+$('btnPdfPlan').onclick=()=>exportPdf('cur','plan');
+$('btnWordAll').onclick=()=>exportWord($('rptScope').value,$('rptPart').value);
+$('btnPdfAll').onclick=()=>exportPdf($('rptScope').value,$('rptPart').value);
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('已複製')}}
+
+/* =========================================================
+   十之一、AA01／AA02／結案／變化圖
+   ========================================================= */
+const AA_PRICE={AA01:[1700,2040,'照顧計畫擬訂與服務連結'],AA02:[400,480,'照顧管理']};
+const aaPrice=(code,w)=>AA_PRICE[code]?AA_PRICE[code][((w||W).profile.remote==='1')?1:0]:0;
+const ST_G=['達成','進行中','未達成','需調整'], ST_S=['使用中','部分使用','未使用','需調整'];
+const ST_COLOR={'達成':['#4B3621','#FFFFFF','達成'],'進行中':['#E6AF2E','#4B3621','進行'],'未達成':['#D65A31','#FFFFFF','未達'],'需調整':['#F3C9B8','#4B3621','調整'],'':['#F1ECE6','#A89888','—']};
+const CLOSE_REASONS=['死亡','入住長照機構','遷出服務區域','功能改善，不再需要服務','個案或家屬拒絕服務','轉由其他 A 單位服務','長期住院','超過 3 個月未使用服務','其他'];
+const clone=o=>JSON.parse(JSON.stringify(o??null));
+const pName=(w,k)=>k==='p34'?('其他問題'+(w.otherProb?'：'+w.otherProb:'')):(PROBLEMS[k]?PROBLEMS[k].name:k);
+function workOf(c){if(!c||!c.id||(cur&&c.id===cur.id))return W;return migrateProblems(Object.assign(blankWork(),clone(c.work||{})))}
+function scoresOf(w){
+  const a=ADL.filter(([k])=>filled((w.adl||{})[k])),i=IADL.filter(([k])=>filled((w.iadl||{})[k]));
+  const b=(w.scale||{}).barthel;
+  return {cms:Number((w.profile||{}).cms)||null,adl:a.length?a.reduce((s,[k])=>s+2-Number(w.adl[k]),0):null,iadl:i.length?i.reduce((s,[k])=>s+2-Number(w.iadl[k]),0):null,barthel:filled(b)?Number(b):null};
+}
+function quotaOf(w){
+  const p=w.profile||{},lv=Number(p.cms)||0,base=RULE.quota[lv]||0,quota=p.foreign==='1'?Math.round(base*RULE.foreignRatio):base;
+  const total=Object.entries(w.svc||{}).reduce((a,[c,q])=>{const d=codeMap[c];return a+(d&&q>0?(p.remote==='1'?d[4]:d[3])*q:0)},0);
+  return {quota,total};
+}
+// 照顧計畫裡要追蹤的項目：照顧問題（目標）＋核定服務
+function planItems(w){
+  const it=[];
+  (w.problems||[]).slice().sort((a,b)=>(PROBLEMS[a]?PROBLEMS[a].no:99)-(PROBLEMS[b]?PROBLEMS[b].no:99)).forEach(k=>{const p=PROBLEMS[k];if(!p)return;const g=(w.goalsBy||{})[k]||{};it.push({key:'g:'+k,kind:'goal',label:`${p.no}. ${pName(w,k)}`,goal:g.short||g.mid||g.long||p.short||''})});
+  Object.entries(w.svc||{}).filter(([c,q])=>q>0&&codeMap[c]).forEach(([c,q])=>{const d=codeMap[c];it.push({key:'s:'+c,kind:'svc',label:`${c} ${d[1]}`,goal:`每月 ${q} ${d[2]}`})});
+  Object.entries(w.resp||{}).filter(([c,q])=>q>0&&codeMap[c]).forEach(([c,q])=>{const d=codeMap[c];it.push({key:'s:'+c,kind:'svc',label:`${c} ${d[1]}`,goal:`全年 ${q} 單位`})});
+  if(w.trans&&w.trans.trips>0)it.push({key:'s:DA01',kind:'svc',label:'DA01 交通接送',goal:`每月 ${w.trans.trips} 趟`});
+  return it;
+}
+const recsAsc=w=>[...(w.aa02||[])].sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));
+function prevRec(w,r){const L=recsAsc(w);const i=L.findIndex(x=>x.id===r.id);return i>0?L[i-1]:null}
+function colLabels(dates){
+  const ym=dates.map(d=>(d||'').slice(0,7)),uniq=new Set(ym).size===ym.length,yrs=new Set(dates.map(d=>(d||'').slice(0,4))).size>1;
+  return dates.map(d=>{if(!d)return '未填';const y=+d.slice(0,4),m=+d.slice(5,7),dd=+d.slice(8,10);return uniq?(yrs?`${y-1911}/${m}月`:`${m}月`):`${m}/${dd}`});
+}
+function monthsBetween(a,b){if(!a||!b)return null;const d=(new Date(b)-new Date(a))/864e5;return isNaN(d)?null:Math.max(0,Math.round(d/30.44))}
+// 各目標在歷次 AA02（與結案）的狀態
+function goalRows(w,withFinal){
+  const recs=recsAsc(w),keys=[],lab={};
+  planItems(w).filter(i=>i.kind==='goal').forEach(i=>{keys.push(i.key);lab[i.key]=i.label});
+  recs.forEach(r=>(r.items||[]).filter(i=>i.kind==='goal').forEach(i=>{if(!keys.includes(i.key))keys.push(i.key);lab[i.key]=lab[i.key]||i.label}));
+  const fin=(w.close||{}).final||{};
+  if(withFinal)Object.entries(fin).forEach(([k,v])=>{if(!keys.includes(k)){keys.push(k);lab[k]=v.label||k}});
+  const cols=colLabels(recs.map(r=>r.date));if(withFinal)cols.push('結案');
+  const rows=keys.map(k=>({key:k,label:lab[k],cells:recs.map(r=>{const i=(r.items||[]).find(x=>x.key===k);return i?i.status||'':''}).concat(withFinal?[(fin[k]||{}).status||'']:[])}));
+  return {cols,rows};
+}
+const histText=(row,cols)=>{const t=cols.map((c,i)=>row.cells[i]?c+row.cells[i]:null).filter(Boolean);return t.length?t.join('→'):'尚無紀錄'};
+
+/* ---------- 圖（純本機 SVG） ---------- */
+const CF='Microsoft JhengHei,PingFang TC,Noto Sans TC,Heiti TC,sans-serif';
+function lineSVG(title,pts,o){
+  const P=pts.filter(p=>p.y!=null);if(P.length<2)return null;
+  const Wd=640,H=240,L=46,R=18,T=50,B=40,pw=Wd-L-R,ph=H-T-B,n=P.length;
+  const pad=28,X=i=>L+pad+(n===1?(pw-2*pad)/2:i*(pw-2*pad)/(n-1)),Y=v=>T+ph*(1-(v-o.min)/(o.max-o.min));
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" font-family="${CF}"><rect width="${Wd}" height="${H}" fill="#FFFFFF"/>`;
+  s+=`<text x="10" y="22" font-size="16" font-weight="700" fill="#4B3621">${esc(title)}</text><text x="10" y="40" font-size="12" fill="#7A6A5A">${esc(o.note||'')}</text>`;
+  for(let v=o.min;v<=o.max;v+=o.step){s+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EADFD3" stroke-width="1"/><text x="${L-8}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#7A6A5A">${v}</text>`}
+  s+=`<polyline fill="none" stroke="${o.color}" stroke-width="3" stroke-linejoin="round" points="${P.map((p,i)=>X(i)+','+Y(p.y)).join(' ')}"/>`;
+  const every=n>9?Math.ceil(n/9):1;
+  P.forEach((p,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(p.y)}" r="5" fill="#FFFFFF" stroke="${o.color}" stroke-width="3"/><text x="${X(i)}" y="${Y(p.y)-10}" font-size="12" font-weight="700" text-anchor="middle" fill="#4B3621">${o.fmt?o.fmt(p.y):p.y}</text>`;
+    if(i%every===0||i===n-1)s+=`<text x="${X(i)}" y="${H-B+18}" font-size="11" text-anchor="middle" fill="#4B3621">${esc(p.x)}</text><text x="${X(i)}" y="${H-B+32}" font-size="10" text-anchor="middle" fill="#7A6A5A">${esc(p.lab||'')}</text>`});
+  return {svg:s+'</svg>',w:Wd,h:H};
+}
+function gridSVG(title,cols,rows){
+  if(!rows.length||!cols.length)return null;
+  const C=cols.slice(-12),off=cols.length-C.length,LW=220,CW=56,RH=30,T=58,Wd=LW+C.length*CW+12,H=T+rows.length*RH+44;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" font-family="${CF}"><rect width="${Wd}" height="${H}" fill="#FFFFFF"/><text x="10" y="22" font-size="16" font-weight="700" fill="#4B3621">${esc(title)}</text>`;
+  C.forEach((c,j)=>{s+=`<text x="${LW+j*CW+CW/2}" y="${T-10}" font-size="12" text-anchor="middle" fill="#4B3621" font-weight="700">${esc(c)}</text>`});
+  rows.forEach((r,i)=>{const y=T+i*RH,lb=r.label.length>14?r.label.slice(0,13)+'…':r.label;
+    s+=`<text x="10" y="${y+RH/2+5}" font-size="13" fill="#4B3621">${esc(lb)}</text>`;
+    C.forEach((c,j)=>{const st=r.cells[j+off]||'',k=ST_COLOR[st]||ST_COLOR[''];s+=`<rect x="${LW+j*CW+2}" y="${y+3}" width="${CW-4}" height="${RH-6}" rx="5" fill="${k[0]}"/><text x="${LW+j*CW+CW/2}" y="${y+RH/2+5}" font-size="12" text-anchor="middle" fill="${k[1]}">${k[2]}</text>`})});
+  let lx=10;const ly=H-16;['達成','進行中','未達成','需調整'].forEach(st=>{const k=ST_COLOR[st];s+=`<rect x="${lx}" y="${ly-11}" width="14" height="14" rx="3" fill="${k[0]}"/><text x="${lx+19}" y="${ly}" font-size="12" fill="#4B3621">${st}</text>`;lx+=st.length*13+36});
+  return {svg:s+'</svg>',w:Wd,h:H};
+}
+// 開案基準：第一次產生照顧計畫時保存的資料；沒有就用最早的訪視紀錄
+function openBase(w,c){
+  if(w.openSnap)return Object.assign({src:'第一次產生照顧計畫時的資料'},w.openSnap);
+  const v=((c&&c.visits)||[]).filter(x=>x.snap).sort((a,b)=>(a.date||'').localeCompare(b.date||''))[0];
+  if(v)return Object.assign({src:`最早的訪視紀錄（${v.date} ${v.type}）`,date:v.date,problems:[...(v.snap.problems||[])],svc:clone(v.snap.svc||{})},scoresOf(v.snap),quotaOf(v.snap));
+  return Object.assign({src:'目前資料（沒有開案時的紀錄，開案欄與結案欄相同）',date:(c&&c.firstDate)||(w.aa||{}).visit||'',problems:[...(w.problems||[])],svc:clone(w.svc||{})},scoresOf(w),quotaOf(w));
+}
+function seriesOf(w,c){
+  const P=[],o=openBase(w,c);
+  if(o.date)P.push({date:o.date,lab:'開案',cms:o.cms,adl:o.adl,iadl:o.iadl,barthel:o.barthel});
+  ((c&&c.visits)||[]).forEach(v=>{if(v.snap&&v.date)P.push(Object.assign({date:v.date,lab:v.type||'訪視'},scoresOf(v.snap)))});
+  recsAsc(w).forEach(r=>{if(r.date)P.push(Object.assign({date:r.date,lab:'AA02'},r.snap||{},{cms:Number(r.cms)||(r.snap||{}).cms||null}))});
+  P.push(Object.assign({date:(w.close||{}).date||today(),lab:'結案'},scoresOf(w)));
+  P.sort((a,b)=>a.date.localeCompare(b.date));
+  const out=[];P.forEach(p=>{if(out.length&&out[out.length-1].date===p.date){const q=out[out.length-1];['cms','adl','iadl','barthel'].forEach(k=>{if(p[k]!=null)q[k]=p[k]});q.lab=p.lab}else out.push(Object.assign({},p))});
+  const xs=colLabels(out.map(p=>p.date));out.forEach((p,i)=>p.x=xs[i]);
+  return out;
+}
+function chartsOf(w,c,pre){
+  const S=seriesOf(w,c),pick=k=>S.map(p=>({x:p.x,lab:p.lab,y:p[k]}));const out=[];
+  const add=(id,ch)=>{if(ch)out.push(Object.assign({id:pre+id},ch))};
+  add('cms',lineSVG('CMS 長照需要等級',pick('cms'),{min:1,max:8,step:1,color:'#4B3621',note:'等級越高，照顧需要越多',fmt:v=>'第'+v+'級'}));
+  add('adl',lineSVG('ADL 自理分（滿分 20）',pick('adl'),{min:0,max:20,step:5,color:'#D65A31',note:'本工具簡易計分：可獨立 2、部分協助 1、完全依賴 0；越高越能自理'}));
+  add('iadl',lineSVG('IADL 自理分（滿分 16）',pick('iadl'),{min:0,max:16,step:4,color:'#E6AF2E',note:'本工具簡易計分：可獨立 2、需協助 1、無法執行 0；越高越能自理'}));
+  add('bar',lineSVG('巴氏量表',pick('barthel'),{min:0,max:100,step:20,color:'#D65A31',note:'0–100 分，越高越能自理'}));
+  const g=goalRows(w,true);add('goal',gridSVG('各目標狀態時間軸',g.cols,g.rows.filter(r=>r.cells.some(Boolean))));
+  return out;
+}
+function changeData(w,c){
+  const o=openBase(w,c),n=Object.assign({date:(w.close||{}).date||today(),problems:[...(w.problems||[])],svc:clone(w.svc||{}),resp:clone(w.resp||{})},scoresOf(w),quotaOf(w));
+  const lastR=recsAsc(w).slice(-1)[0];if(lastR&&Number(lastR.cms))n.cms=Number(lastR.cms);
+  const recs=recsAsc(w),gr=goalRows(w,true),fin=Object.values((w.close||{}).final||{}),cnt=s=>fin.filter(x=>x.status===s).length;
+  const used={},addS=(cd,label)=>{used[cd]=used[cd]||{label,on:0,recs:0}};
+  [o.svc,n.svc,o.resp,n.resp].forEach(sv=>Object.entries(sv||{}).forEach(([cd,q])=>{if(q>0&&codeMap[cd])addS(cd,cd+' '+codeMap[cd][1])}));
+  recs.forEach(r=>(r.items||[]).filter(i=>i.kind==='svc').forEach(i=>{const cd=i.key.slice(2);addS(cd,i.label);used[cd].recs++;if(i.status==='使用中'||i.status==='部分使用')used[cd].on++}));
+  Object.keys(used).forEach(cd=>{const yr=RESP_CODES.some(x=>x[0]===cd);used[cd].per=yr?'全年':'每月';used[cd].qO=((yr?o.resp:o.svc)||{})[cd]||0;used[cd].qN=((yr?n.resp:n.svc)||{})[cd]||0});
+  return {o,n,recs,gr,used,cnt:{done:cnt('達成'),doing:cnt('進行中'),fail:cnt('未達成'),adj:cnt('需調整'),none:cnt(''),total:fin.length},months:monthsBetween(o.date,n.date)};
+}
+const diffWord=(a,b,up)=>a==null||b==null?'':(b===a?'持平':(b>a)===up?`進步 ${Math.abs(b-a)}`:`退步 ${Math.abs(b-a)}`);
+function changeRows(d){
+  const {o,n}=d,v=x=>x==null?'未評':x,pc=q=>q.quota?Math.round(q.total/q.quota*100)+'%':'—';
+  const cmsDiff=o.cms&&n.cms?(n.cms<o.cms?`下降 ${o.cms-n.cms} 級（照顧需要減少）`:n.cms>o.cms?`上升 ${n.cms-o.cms} 級（照顧需要增加）`:'相同'):'';
+  const R=[['日期',o.date||'未填',n.date||'未填',d.months!=null?`約 ${d.months} 個月`:''],
+    ['CMS 等級',o.cms?`第 ${o.cms} 級`:'未填',n.cms?`第 ${n.cms} 級`:'未填',cmsDiff],
+    ['ADL 自理分（滿分 20）',v(o.adl),v(n.adl),diffWord(o.adl,n.adl,true)],
+    ['IADL 自理分（滿分 16）',v(o.iadl),v(n.iadl),diffWord(o.iadl,n.iadl,true)]];
+  if(o.barthel!=null||n.barthel!=null)R.push(['巴氏量表',v(o.barthel),v(n.barthel),diffWord(o.barthel,n.barthel,true)]);
+  R.push(['照顧問題數',`${(o.problems||[]).length} 項`,`${(n.problems||[]).length} 項`,'']);
+  R.push(['每月額度',fmt(o.quota||0)+' 元',fmt(n.quota||0)+' 元','']);
+  R.push(['每月服務使用',`${fmt(o.total||0)} 元（${pc(o)}）`,`${fmt(n.total||0)} 元（${pc(n)}）`,'']);
+  if(d.cnt.total)R.push(['目標達成','',`達成 ${d.cnt.done}、進行中 ${d.cnt.doing}、未達成 ${d.cnt.fail}、需調整 ${d.cnt.adj}（共 ${d.cnt.total} 項）`,'']);
+  R.push(['AA02 追蹤次數','',`${d.recs.length} 次`,'']);
+  return R;
+}
+const reasonTxt=C=>!C.reason?'':(C.reason==='其他'?(C.reasonNote||'其他'):C.reason+(C.reasonNote?'（'+C.reasonNote+'）':''));
+function storyDraft(w,c,d){
+  const C=w.close,S=[],{o,n}=d;
+  S.push(`個案${o.date?'於 '+o.date+' 開案':''}${C.date?'，'+C.date+' 結案':'，目前準備結案'}${C.reason?'，原因為'+reasonTxt(C):''}${d.months!=null?`，服務期間約 ${d.months} 個月`:''}，期間共有 ${d.recs.length} 筆 AA02 照顧管理紀錄。`);
+  const ch=[];
+  if(o.cms&&n.cms)ch.push(n.cms===o.cms?`長照需要等級維持第 ${n.cms} 級`:`長照需要等級由第 ${o.cms} 級${n.cms<o.cms?'降為':'升為'}第 ${n.cms} 級`);
+  if(o.adl!=null&&n.adl!=null)ch.push(n.adl===o.adl?`ADL 自理分維持 ${n.adl} 分`:`ADL 自理分由 ${o.adl} 分變為 ${n.adl} 分`);
+  if(o.iadl!=null&&n.iadl!=null)ch.push(n.iadl===o.iadl?`IADL 自理分維持 ${n.iadl} 分`:`IADL 自理分由 ${o.iadl} 分變為 ${n.iadl} 分`);
+  if(o.barthel!=null&&n.barthel!=null)ch.push(n.barthel===o.barthel?`巴氏量表維持 ${n.barthel} 分`:`巴氏量表由 ${o.barthel} 分變為 ${n.barthel} 分`);
+  if(ch.length)S.push(ch.join('；')+'。');
+  const fin=Object.values(C.final||{});
+  if(fin.length){const nm=s=>fin.filter(x=>x.status===s).map(x=>x.label.replace(/^\d+\.\s*/,''));const a=nm('達成'),f=nm('未達成'),j=nm('需調整'),g=nm('進行中');
+    let t=`列入計畫的 ${fin.length} 項照顧問題中，${a.length?'已達成 '+a.length+' 項（'+a.join('、')+'）':'尚無已達成的項目'}`;
+    if(g.length)t+=`，仍在進行 ${g.length} 項（${g.join('、')}）`;if(f.length)t+=`，未達成 ${f.length} 項（${f.join('、')}）`;if(j.length)t+=`，需調整 ${j.length} 項（${j.join('、')}）`;S.push(t+'。')}
+  const us=Object.entries(d.used).filter(([,u])=>u.on||u.qO||u.qN).map(([,u])=>u.label);
+  if(us.length)S.push('期間使用的服務有：'+us.join('、')+'。');
+  if(C.refer)S.push('結案後轉介：'+C.refer.replace(/\n+/g,'；')+'。');
+  return S.join('\n');
+}
+function summaryDraft(w,c,d){
+  const L=[`服務期間：${d.o.date||'未填'} 至 ${d.n.date||'未填'}${d.months!=null?`（約 ${d.months} 個月）`:''}，AA02 追蹤 ${d.recs.length} 次。`];
+  Object.values(d.used).forEach(u=>L.push(`・${u.label}：開案時${u.per} ${u.qO||0}、結案時${u.per} ${u.qN||0}${u.recs?`；AA02 紀錄 ${u.recs} 次中有 ${u.on} 次在使用`:''}`));
+  return L.join('\n');
+}
+
+/* ---------- 文字（Word / PDF 共用） ---------- */
+const whoOf=c=>c&&c.code?`${c.code}${c.name?'（'+c.name+'）':''}`:'（未建檔）';
+function aa02Text(w,c,onlyId,pre){
+  const recs=recsAsc(w).filter(r=>!onlyId||r.id===onlyId),L=[],A=w.aa||{};
+  L.push('AA02 照顧管理紀錄');
+  L.push(`個案：${whoOf(c)}　對應照顧計畫：AA01 ${A.type||'初次擬訂'}${A.visit?'，家訪 '+A.visit:''}`);
+  const all=recsAsc(w);
+  recs.forEach(r=>{const no=all.findIndex(x=>x.id===r.id)+1;
+    L.push('');L.push(`【第 ${no} 筆　${r.date||'日期未填'}${r.time?' '+r.time:''}　${r.method||''}】`);
+    L.push(`聯繫對象：${r.who||'未填'}；本次 CMS 等級：第 ${r.cms||'?'} 級`);
+    const sv=(r.items||[]).filter(i=>i.kind==='svc'),gl=(r.items||[]).filter(i=>i.kind==='goal');
+    L.push('一、服務使用情形');sv.length?sv.forEach(i=>L.push(`・${i.label}（${i.goal}）：${i.status||'未標記'}${i.note?'　'+i.note:''}`)):L.push('（照顧計畫沒有核定服務）');
+    L.push('二、目標達成情形');gl.length?gl.forEach(i=>L.push(`・${i.label}${i.goal?'（目標：'+i.goal+'）':''}：${i.status||'未標記'}${i.note?'　'+i.note:''}`)):L.push('（照顧計畫沒有照顧問題）');
+    L.push('三、整體計畫是否適合');L.push(r.fit==='需異動'?`需異動：${r.change||'（未寫原因與調整內容）'}`:'維持現況');
+    L.push('四、其他處理事項（諮詢、申訴、資源連結）');L.push(r.other||'無');
+  });
+  const charts={};
+  if(!onlyId&&all.length){const g=goalRows(w,false);L.push('');L.push('五、各目標歷次狀態');g.rows.forEach(r=>L.push(`・${r.label}：${histText(r,g.cols)}`));
+    const ch=gridSVG('各目標狀態時間軸',g.cols,g.rows.filter(r=>r.cells.some(Boolean)));if(ch){const id=(pre||'a')+'grid';charts[id]=ch;L.push(`[[CHART:${id}]]`)}}
+  return {text:L.join('\n'),charts};
+}
+function closeText(w,c,pre){
+  const C=w.close,d=changeData(w,c),L=[];
+  L.push('結案紀錄');
+  L.push(`個案：${whoOf(c)}　結案日期：${C.date||'未填'}　狀態：${c&&c.closed?'已結案':'草稿（尚未標記結案）'}`);
+  L.push('');L.push('一、結案原因');L.push(reasonTxt(C)||'未填');
+  L.push('二、各目標最終狀態');const fin=Object.values(C.final||{});fin.length?fin.forEach(i=>L.push(`・${i.label}${i.goal?'（目標：'+i.goal+'）':''}：${i.status||'未標記'}${i.note?'　'+i.note:''}`)):L.push('（沒有照顧問題）');
+  L.push('三、服務摘要');L.push(C.summary||summaryDraft(w,c,d));
+  L.push('四、轉介去向');L.push(C.refer||'無');
+  L.push('五、總結變化');
+  L.push(`開案基準：${d.o.src}`);
+  changeRows(d).forEach(([k,a,b,x])=>L.push(a?`${k}：${a} → ${b}${x?'（'+x+'）':''}`:`${k}：${b}`));
+  L.push('目標狀態歷程：');d.gr.rows.forEach(r=>L.push(`・${r.label}：${histText(r,d.gr.cols)}`));
+  const us=Object.values(d.used);if(us.length){L.push('使用過的服務：');us.forEach(u=>L.push(`・${u.label}：開案時${u.per} ${u.qO||0}、結案時${u.per} ${u.qN||0}${u.recs?`；AA02 紀錄 ${u.recs} 次中有 ${u.on} 次在使用`:''}`))}
+  const charts={};chartsOf(w,c,pre||'c').forEach(ch=>{charts[ch.id]=ch;L.push(`[[CHART:${ch.id}]]`)});
+  L.push('六、文字總結');L.push(C.story||storyDraft(w,c,d));
+  return {text:L.join('\n'),charts};
+}
+
+/* ---------- AA01（照顧計畫頁） ---------- */
+['a1Type','a1Phone','a1Visit','a1With','a1Diff'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{W.aa={type:$('a1Type').value,phone:$('a1Phone').value,visit:$('a1Visit').value,with:$('a1With').value,diff:$('a1Diff').value};touch()})));
+function renderAA01(){const A=W.aa||{};$('a1Type').value=A.type||'初次擬訂';$('a1Phone').value=A.phone||'';$('a1Visit').value=A.visit||'';$('a1With').value=A.with||'';$('a1Diff').value=A.diff||'';
+  const L=recsAsc(W);$('planAA').innerHTML=L.length?`<div class="note">已有 ${L.length} 筆 AA02 紀錄，最近一筆 ${esc(L[L.length-1].date)}。<button class="btn sm sec" data-go="aa02">看 AA02 紀錄</button></div>`:'<div class="muted">計畫完成後，每月追蹤請到「五、AA02 照顧管理紀錄」新增，會自動帶出這份計畫的問題、目標和服務。</div>'}
+
+/* ---------- AA02 卡片 ---------- */
+let openRecs=new Set();
+function newAA02(){
+  const prev=recsAsc(W).slice(-1)[0];
+  const items=planItems(W).map(it=>{const p=prev&&(prev.items||[]).find(x=>x.key===it.key);return Object.assign(it,{status:p?p.status:'',note:p?p.note:''})});
+  const r={id:uid(),date:today(),time:'',method:prev?prev.method:'電訪',who:prev?prev.who:'',cms:W.profile.cms,snap:scoresOf(W),items,fit:'維持現況',change:'',other:'',plan:(W.aa||{}).visit||''};
+  W.aa02.push(r);return r;
+}
+function aaWarnings(){
+  const L=recsAsc(W),A=W.aa||{},out=[];
+  if(A.visit){const m=A.visit.slice(0,7);if(L.some(r=>(r.date||'').slice(0,7)===m))out.push(`AA01 家訪月份（${m}）也有 AA02 紀錄。依附表四，AA01 與 AA02 同一個月不能同時申報。`);
+    const mo=monthsBetween(A.visit,today());if(mo!=null&&mo>=6)out.push(`距離 AA01 家訪（${A.visit}）已約 ${mo} 個月。依附表四，每 6 個月要家訪並重新擬訂計畫，可再申報一次 AA01。`)}
+  const seen={};L.forEach(r=>{const m=(r.date||'').slice(0,7);if(m&&seen[m])out.push(`${m} 有兩筆以上的紀錄。`);seen[m]=1});
+  const last3=L.slice(-3);if(last3.length===3){const keys=new Set();last3.forEach(r=>(r.items||[]).forEach(i=>{if(i.kind==='svc')keys.add(i.key)}));
+    keys.forEach(k=>{if(last3.every(r=>((r.items||[]).find(i=>i.key===k)||{}).status==='未使用')){const lb=((last3[2].items||[]).find(i=>i.key===k)||{}).label||k;out.push(`${lb} 已連續 3 筆紀錄未使用。桃園市衛生局的紀錄指引提到，超過 3 個月未使用服務要評估是否調整或結案。`)}})}
+  return out;
+}
+function recRow(it,prevIt,sts){
+  return `<div class="cmp" data-k="${esc(it.key)}"><div class="lb">${esc(it.label)}<small>${it.goal?(it.kind==='goal'?'目標：':'')+esc(it.goal):''}${prevIt&&prevIt.status?`　上次：${esc(prevIt.status)}`:''}</small></div>
+  <div class="seg">${sts.map(s=>`<button type="button" data-st="${s}" class="${it.status===s?'on':''}">${s}</button>`).join('')}</div>
+  <input type="text" data-note value="${esc(it.note||'')}" placeholder="備註（選填）"></div>`;
+}
+// 前後兩筆 AA02 文字太像的提醒（只比對文字欄位，在本機計算，只提醒不擋）
+const recText=r=>[...(r.items||[]).map(i=>i.note||''),r.fit==='需異動'?r.change||'':'',r.other||''].filter(Boolean).join('\n');
+function bigrams(t){const m=new Map();t=t.replace(/\s+/g,'');for(let i=0;i<t.length-1;i++){const g=t.slice(i,i+2);m.set(g,(m.get(g)||0)+1)}return m}
+function similarity(a,b){const A=bigrams(a),B=bigrams(b);let n=0,ta=0,tb=0;A.forEach(v=>ta+=v);B.forEach(v=>tb+=v);if(!ta||!tb)return 0;A.forEach((v,k)=>{n+=Math.min(v,B.get(k)||0)});return 2*n/(ta+tb)}
+const sentences=t=>t.split(/[。；;！!？?\n]+/).map(x=>x.trim()).filter(x=>x.length>=4);
+function simCheck(w,r){const p=prevRec(w,r);if(!p)return null;const a=recText(r),b=recText(p);if(a.replace(/\s/g,'').length<15)return null;
+  const sim=similarity(a,b);if(sim<0.8)return null;const ps=new Set(sentences(b));return {sim,prev:p,same:[...new Set(sentences(a).filter(x=>ps.has(x)))]}}
+function simHtml(w,r){const c=simCheck(w,r);if(!c)return '';return `<div class="warn">這筆的文字和上一筆（${esc(c.prev.date||'')}）約 ${Math.round(c.sim*100)}% 相同。請確認是不是這個月的實際情形，有變化的地方再改一下。${c.same.length?'<br>相同的句子：'+c.same.slice(0,8).map(x=>`<mark>${esc(x)}</mark>`).join('、'):''}</div>`}
+function recSum(r){const g=(r.items||[]).filter(i=>i.kind==='goal'),c=s=>g.filter(i=>i.status===s).length;return `${esc(r.date||'日期未填')}${r.time?' '+esc(r.time):''}・${esc(r.method||'')}${r.who?'・'+esc(r.who):''}　<span class="pill">達成 ${c('達成')}／進行 ${c('進行中')}／未達 ${c('未達成')}／調整 ${c('需調整')}</span>`}
+function renderAA02(){
+  const L=recsAsc(W),A=W.aa||{},items=planItems(W);
+  const warn=aaWarnings();
+  $('aaLink').innerHTML=`<div class="note">對應照顧計畫（AA01）：${esc(A.type||'初次擬訂')}${A.visit?'，家訪 '+esc(A.visit):'，家訪日期未填'}・照顧問題 ${items.filter(i=>i.kind==='goal').length} 項、服務 ${items.filter(i=>i.kind==='svc').length} 項。<button class="btn sm sec" data-go="plan">看照顧計畫</button></div>`+warn.map(x=>`<div class="warn">${esc(x)}</div>`).join('');
+  renderAATimeline();
+  if(!openRecs.size&&L.length)openRecs.add(L[L.length-1].id);
+  $('aaList').innerHTML=L.slice().reverse().map(r=>{const pv=prevRec(W,r),no=L.findIndex(x=>x.id===r.id)+1;const pI=k=>pv&&(pv.items||[]).find(x=>x.key===k);
+    const sv=(r.items||[]).filter(i=>i.kind==='svc'),gl=(r.items||[]).filter(i=>i.kind==='goal');
+    return `<details class="card rec" data-rid="${esc(r.id)}"${openRecs.has(r.id)?' open':''}><summary><b>第 ${no} 筆</b>　<span class="rs">${recSum(r)}</span></summary><div class="simw">${simHtml(W,r)}</div>
+    <div class="row" style="margin-top:8px"><div><label class="f">日期</label><input type="date" data-f="date" value="${esc(r.date||'')}"></div><div><label class="f">時間</label><input type="time" data-f="time" value="${esc(r.time||'')}"></div>
+    <div><label class="f">方式</label><select data-f="method">${['電訪','家訪','視訊','其他'].map(m=>`<option${r.method===m?' selected':''}>${m}</option>`).join('')}</select></div>
+    <div><label class="f">聯繫對象</label><input type="text" data-f="who" value="${esc(r.who||'')}" placeholder="例如 個案本人、女兒"></div>
+    <div><label class="f">本次 CMS 等級（有複評時改）</label><select data-f="cms">${[2,3,4,5,6,7,8].map(l=>`<option value="${l}"${String(r.cms)===String(l)?' selected':''}>第 ${l} 級</option>`).join('')}</select></div></div>
+    <h3>一、服務使用情形</h3>${sv.length?sv.map(i=>recRow(i,pI(i.key),ST_S)).join(''):'<div class="muted">照顧計畫沒有核定服務。</div>'}
+    <h3>二、目標達成情形</h3>${gl.length?gl.map(i=>recRow(i,pI(i.key),ST_G)).join(''):'<div class="muted">照顧計畫沒有照顧問題。</div>'}
+    <h3>三、整體計畫是否適合</h3><select data-f="fit"><option${r.fit!=='需異動'?' selected':''}>維持現況</option><option${r.fit==='需異動'?' selected':''}>需異動</option></select>
+    <textarea data-f="change" placeholder="異動原因、調整前後的服務內容" style="margin-top:6px;${r.fit==='需異動'?'':'display:none'}">${esc(r.change||'')}</textarea>
+    <h3>四、其他處理事項（諮詢、申訴、資源連結）</h3><textarea data-f="other">${esc(r.other||'')}</textarea>
+    <div class="btns"><button class="btn sm sec" data-act="sync">依目前計畫補上新項目</button><button class="btn sm sec" data-act="word">匯出這筆 Word</button><button class="btn sm danger" data-act="del">刪除這筆</button></div></details>`}).join('')||'<div class="card muted">還沒有 AA02 紀錄。按「新增一筆紀錄」，會帶出照顧計畫的問題、目標和服務。</div>';
+}
+function renderAATimeline(){
+  const g=goalRows(W,false),rows=g.rows.filter(r=>r.cells.some(Boolean)),ch=gridSVG('各目標狀態時間軸',g.cols,rows);
+  $('aaTimeline').innerHTML=(ch?`<div class="chart">${ch.svg}</div>`:'')+(g.rows.length?g.rows.map(r=>`<div class="tl"><b>${esc(r.label)}</b>：${esc(histText(r,g.cols))}</div>`).join(''):'<div class="muted">照顧計畫還沒有照顧問題。</div>');
+}
+$('btnNewAA02').onclick=()=>{if(!planItems(W).length){toast('請先在照顧計畫選照顧問題或安排服務');return}const r=newAA02();openRecs=new Set([r.id]);touch();renderAA02();toast(recsAsc(W).length>1?'已新增，狀態和備註沿用上一筆':'已新增第一筆紀錄')};
+$('aaList').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.rid){d.open?openRecs.add(d.dataset.rid):openRecs.delete(d.dataset.rid)}},true);
+$('aaList').addEventListener('click',async e=>{
+  const box=e.target.closest('[data-rid]');if(!box)return;const r=W.aa02.find(x=>x.id===box.dataset.rid);if(!r)return;
+  const st=e.target.closest('[data-st]');
+  if(st){const k=st.closest('[data-k]').dataset.k,it=r.items.find(x=>x.key===k);it.status=it.status===st.dataset.st?'':st.dataset.st;st.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.st===it.status));box.querySelector('.rs').innerHTML=recSum(r);renderAATimeline();touch();return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  if(a.dataset.act==='del'){if(!await ask('刪除這筆 AA02 紀錄？'))return;W.aa02=W.aa02.filter(x=>x.id!==r.id);touch();renderAA02()}
+  if(a.dataset.act==='sync'){const pv=prevRec(W,r);let n=0;planItems(W).forEach(it=>{if(!r.items.find(x=>x.key===it.key)){const p=pv&&(pv.items||[]).find(x=>x.key===it.key);r.items.push(Object.assign(it,{status:p?p.status:'',note:p?p.note:''}));n++}});touch();renderAA02();toast(n?`已補上 ${n} 項`:'沒有新的項目')}
+  if(a.dataset.act==='word')exportWord('cur','aa02',r.id);
+});
+$('aaList').addEventListener('input',e=>{
+  const box=e.target.closest('[data-rid]');if(!box)return;const r=W.aa02.find(x=>x.id===box.dataset.rid);if(!r)return;
+  const sim=()=>{clearTimeout(box._st);box._st=setTimeout(()=>{box.querySelector('.simw').innerHTML=simHtml(W,r)},400)};
+  if(e.target.hasAttribute('data-note')){const it=r.items.find(x=>x.key===e.target.closest('[data-k]').dataset.k);if(it)it.note=e.target.value;sim();touch();return}
+  const f=e.target.dataset.f;if(!f)return;r[f]=e.target.value;
+  if(f==='cms'){const last=recsAsc(W).slice(-1)[0];if(last&&last.id===r.id&&W.profile.cms!==r.cms){W.profile.cms=r.cms;fillCaseForm();syncCalcProfile();chip();toast('個案的 CMS 等級也改成第 '+r.cms+' 級')}}
+  if(f==='fit')box.querySelector('[data-f=change]').style.display=r.fit==='需異動'?'':'none';
+  if(f==='change'||f==='other'||f==='fit')sim();
+  if(f==='date'||f==='time'||f==='method'||f==='who')box.querySelector('.rs').innerHTML=recSum(r);
+  touch();
+});
+$('aaList').addEventListener('change',e=>{if(e.target.dataset.f==='date'){renderAA02()}else if(e.target.tagName==='SELECT'){const ev=new Event('input',{bubbles:true});e.target.dispatchEvent(ev)}});
+$('btnWordAA02').onclick=()=>exportWord('cur','aa02');
+$('btnPdfAA02').onclick=()=>exportPdf('cur','aa02');
+
+/* ---------- 結案卡片 ---------- */
+$('clReason').innerHTML='<option value="">請選擇</option>'+CLOSE_REASONS.map(x=>`<option>${x}</option>`).join('');
+function fillFinal(){
+  const last=recsAsc(W).slice(-1)[0],fin={};
+  planItems(W).filter(i=>i.kind==='goal').forEach(i=>fin[i.key]={label:i.label,goal:i.goal,status:'',note:''});
+  if(last)(last.items||[]).filter(i=>i.kind==='goal').forEach(i=>{fin[i.key]=Object.assign(fin[i.key]||{label:i.label,goal:i.goal},{status:i.status||'',note:i.note||''})});
+  W.close.final=fin;
+}
+function renderClose(){
+  const C=W.close;if(!Object.keys(C.final||{}).length)fillFinal();
+  $('clDate').value=C.date||'';$('clReason').value=C.reason||'';$('clReasonNote').value=C.reasonNote||'';$('clSummary').value=C.summary||'';$('clRefer').value=C.refer||'';
+  const last=recsAsc(W).slice(-1)[0];
+  $('closeFrom').textContent=last?`下方狀態預設帶入最後一筆 AA02（${last.date}）的對照，可以再改。`:'還沒有 AA02 紀錄，請直接標記各目標的最終狀態。';
+  $('closeItems').innerHTML=Object.entries(C.final).map(([k,i])=>{const li=last&&(last.items||[]).find(x=>x.key===k);return recRow(Object.assign({key:k,kind:'goal'},i),li,ST_G)}).join('')||'<div class="muted">照顧計畫沒有照顧問題。</div>';
+  renderChange();
+  const closed=cur&&cur.closed;
+  $('closeState').innerHTML=closed?`<div class="note">${esc(cur.code)} 已於 ${esc(cur.closedAt||C.date||'')} 標記為已結案。資料都保留，可以隨時匯出或取消結案。</div>`:'<div class="muted">填好結案日期和原因後，按「標記為已結案」。資料不會刪除。</div>';
+  $('btnCloseCase').textContent=closed?'取消結案':'標記為已結案';$('btnCloseCase').className=closed?'btn ghost':'btn';
+}
+function renderChange(){
+  const C=W.close,d=changeData(W,cur);
+  $('chgSrc').textContent='開案基準：'+d.o.src;
+  $('chgTable').innerHTML='<table><tr><th>項目</th><th>開案</th><th>結案</th><th>變化</th></tr>'+changeRows(d).map(([k,a,b,x])=>`<tr><td>${esc(k)}</td><td>${esc(a)}</td><td>${esc(b)}</td><td>${esc(x)}</td></tr>`).join('')+'</table>'
+    +(d.gr.rows.length?'<h3>目標狀態歷程</h3>'+d.gr.rows.map(r=>`<div class="tl"><b>${esc(r.label)}</b>：${esc(histText(r,d.gr.cols))}</div>`).join(''):'');
+  const ch=chartsOf(W,cur,'s');
+  $('chgCharts').innerHTML=ch.length?ch.map(x=>`<div class="chart">${x.svg}</div>`).join(''):'<div class="muted">至少要有兩次紀錄（開案、AA02 或訪視）才會畫出變化圖。</div>';
+  if(!C.story||!C.storyEdited){C.story=storyDraft(W,cur,d)}
+  if(document.activeElement!==$('clStory'))$('clStory').value=C.story;
+}
+$('clDate').addEventListener('input',()=>{W.close.date=$('clDate').value;renderChange();touch()});
+$('clReason').addEventListener('change',()=>{W.close.reason=$('clReason').value;renderChange();touch()});
+['clReasonNote','clSummary','clRefer'].forEach(id=>$(id).addEventListener('input',()=>{const C=W.close;C.reasonNote=$('clReasonNote').value;C.summary=$('clSummary').value;C.refer=$('clRefer').value;if(!C.storyEdited){C.story=storyDraft(W,cur,changeData(W,cur));$('clStory').value=C.story}touch()}));
+$('clStory').addEventListener('input',()=>{W.close.story=$('clStory').value;W.close.storyEdited=true;touch()});
+$('closeItems').addEventListener('click',e=>{const st=e.target.closest('[data-st]');if(!st)return;const k=st.closest('[data-k]').dataset.k,it=W.close.final[k];if(!it)return;it.status=it.status===st.dataset.st?'':st.dataset.st;st.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.st===it.status));renderChange();touch()});
+$('closeItems').addEventListener('input',e=>{if(!e.target.hasAttribute('data-note'))return;const it=W.close.final[e.target.closest('[data-k]').dataset.k];if(it){it.note=e.target.value;touch()}});
+$('btnCloseFill').onclick=async()=>{if(!await ask('用最後一筆 AA02 的對照重新帶入各目標狀態？'))return;fillFinal();renderClose();touch();toast('已帶入')};
+$('btnSummaryDraft').onclick=async()=>{if(W.close.summary&&!await ask('覆蓋目前的服務摘要？'))return;W.close.summary=summaryDraft(W,cur,changeData(W,cur));$('clSummary').value=W.close.summary;touch()};
+$('btnStory').onclick=async()=>{if(W.close.storyEdited&&!await ask('重新產生會覆蓋你改過的文字總結，確定嗎？'))return;W.close.storyEdited=false;W.close.story='';renderChange();touch();toast('已重新產生草稿')};
+$('btnCloseCase').onclick=async()=>{
+  if(!cur){toast('請先建檔個案');return}
+  if(cur.closed){if(!await ask(`把 ${cur.code} 改回服務中？`))return;cur.closed=false;cur.closedAt=''}
+  else{if(!W.close.date||!W.close.reason){toast('請先填結案日期和結案原因');return}if(!await ask(`把 ${cur.code} 標記為已結案？資料會保留，可以隨時取消。`))return;cur.closed=true;cur.closedAt=W.close.date}
+  await saveWork();renderClose();renderCases();chip();toast(cur.closed?'已標記為已結案':'已改回服務中');
+};
+$('btnWordClose').onclick=()=>exportWord('cur','close');
+$('btnPdfClose').onclick=()=>exportPdf('cur','close');
 
 /* =========================================================
    十一、社會資源
@@ -1062,7 +1629,7 @@ async function renderSetting(){
   <div class="warn">・交通接送每趟價格（DA01）由各縣市公告，工具不內建，請自行填入。<br>
   ・輔具及居家無障礙只估總額度；各品項的補助上限與使用年限請查附表四 E、F 碼。<br>
   ・外籍看護家庭：額度為照顧及專業服務的 30%，不得用於居家照顧（BA 碼）；其喘息服務的適用規定請依縣市照管中心說明。<br>
-  ・AA 碼（照顧管理與各項加計）未列入試算。<br>
+  ・A 單位照顧管理（AA01 1,700 元、AA02 400 元，原民區或離島 2,040／480 元）另外列，不扣額度、免部分負擔；同月不得併報；兩碼合計每位專任個管每月 120 組，超過每組減價 10%、上限 150 組，兼任減半。其他 AA 加計碼未列入試算。<br>
   ・試算金額以四捨五入顯示，實際以照管中心核定與服務單位核銷為準。</div>`;
 }
 
@@ -1073,7 +1640,7 @@ function loadWorkToForms(){renderAssess();syncCalcProfile();renderCalc();renderG
 (async function init(){
   try{db=await openDB()}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="bad">這個瀏覽器無法使用本機資料庫（可能是無痕模式或直接開檔案）。可以試算，但資料無法保存。</div>')}
   if(db){await loadRes();await renderCases()}
-  loadWorkToForms();chip();
+  loadWorkToForms();chip();go('home');
   if(navigator.storage&&navigator.storage.persist){try{await navigator.storage.persist()}catch(e){}}
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
   window.addEventListener('beforeunload',()=>{if(cur){cur.work=W;}});

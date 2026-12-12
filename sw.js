@@ -1,5 +1,5 @@
 // 離線快取：第一次開啟後，之後沒網路也能用
-const CACHE = 'acm-tool-v1.3.0';
+const CACHE = 'acm-tool-v1.5.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
