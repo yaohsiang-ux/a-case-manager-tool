@@ -220,7 +220,7 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
       <div><select id="caseMode"><option value="case">找個案（代號、稱呼、里別）</option><option value="text">找紀錄內容（所有個案）</option></select></div>
     </div>
     <div class="row" id="villRow" style="margin-top:8px;display:none"><div><select id="villFilter"></select></div></div>
-    <div class="btns"><button class="btn" id="btnNewCase">＋ 新增個案</button><button class="btn ghost" id="btnScratch">不建檔，直接試算</button></div>
+    <div class="btns"><button class="btn" id="btnNewCase">＋ 新增個案</button><button class="btn ghost" id="btnScratch">不建檔，直接試算</button><button class="btn ghost" id="btnDemoCase">建立測試個案（試口述）</button></div>
     <div class="case-list" id="caseList" style="margin-top:10px"></div>
   </div>
 
@@ -566,7 +566,7 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 </section>
 
 </main>
-<footer>A 個管工作台 試用版 v1.6.4（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<footer>A 個管工作台 試用版 v1.6.5（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
 <div class="bottombar no-print"><div class="info" id="bbInfo">未選個案</div><button class="btn" id="btnBottomWord">匯出 Word</button></div>
 <div class="toast" id="toast"></div>
 <div id="imgView"><img alt="截圖"></div>
@@ -971,6 +971,15 @@ function fillCaseForm(){
 }
 $('btnNewCase').onclick=async()=>{if(cur)await saveWork();cur=null;W=blankWork();fillCaseForm();$('cDate').value=today();loadWorkToForms();chip();renderVisits();$('caseEdit').style.display='block';$('cCode').focus();renderCases()};
 $('btnScratch').onclick=async()=>{if(cur)await saveWork();cur=null;W=blankWork();loadWorkToForms();chip();$('caseEdit').style.display='none';renderCases();go('home')};
+// 測試個案：有 2 個照顧問題、2 項服務和 1 筆 AA02，讓使用者不用真實個案就能試口述轉紀錄
+$('btnDemoCase').onclick=async()=>{
+  if(cur)await saveWork();
+  const w=blankWork();w.problems=['p26','p01'].filter(k=>PROBLEMS[k]);w.svc={BA01:10,BA07:4};
+  const all=await dbAll('cases');let code='測試-口述',i=2;while(all.some(c=>c.code===code))code='測試-口述'+(i++);
+  const c={id:uid(),code,name:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),visits:[],work:w};
+  await dbPut('cases',c);await openCase(c.id);const r=newAA02();openRecs=new Set([r.id]);await saveWork();renderCases();go('aa02');
+  toast('已建立「'+code+'」，拉到紀錄最下面按「放範例試試」，試完可以刪除這個個案');
+};
 $('btnSaveCase').onclick=async()=>{
   const code=$('cCode').value.trim(); if(!code){toast('請填個案代號');return}
   readProfileFromCase();
