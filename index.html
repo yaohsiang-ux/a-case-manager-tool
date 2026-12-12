@@ -154,6 +154,9 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 .cand label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer}
 .cand label:last-of-type{border-bottom:0}
 .cand small{display:block;color:var(--muted);font-size:12px}
+.aud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:14px}
+.aud audio{width:100%;margin-top:4px}
+.dict{margin-top:6px}
 #imgView{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;display:none;overflow:auto;cursor:zoom-out}
 #imgView img{display:block;max-width:100%;margin:0 auto}
 .tl{font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
@@ -529,6 +532,7 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
     <div class="row">
       <div><label class="f">備份密碼（選填，建議設定）</label><input type="password" id="bkPass" autocomplete="new-password"></div>
     </div>
+    <label class="cobox" style="margin-top:8px"><input type="checkbox" id="bkAudio" checked><span>一起備份 AA02 錄音檔<span id="bkAudioInfo"></span></span></label>
     <div class="btns">
       <button class="btn" id="btnExport">匯出備份檔</button>
       <label class="btn sec" style="display:inline-block">匯入備份檔<input type="file" id="fileImport" accept=".acm,.json,application/json,application/octet-stream" style="display:none"></label>
@@ -562,7 +566,7 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 </section>
 
 </main>
-<footer>A 個管工作台 試用版 v1.6.2（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<footer>A 個管工作台 試用版 v1.6.3（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
 <div class="bottombar no-print"><div class="info" id="bbInfo">未選個案</div><button class="btn" id="btnBottomWord">匯出 Word</button></div>
 <div class="toast" id="toast"></div>
 <div id="imgView"><img alt="截圖"></div>
@@ -778,14 +782,15 @@ const DEFAULT_RES = [
 /* =========================================================
    三、IndexedDB 存取
    ========================================================= */
-const DB_NAME='acm-tool', DB_VER=1; let db;
-function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=()=>{const d=r.result;['cases','resources','meta'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const DB_NAME='acm-tool', DB_VER=2; let db;
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=()=>{const d=r.result;['cases','resources','meta','files'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onblocked=()=>{try{toast('工具在別的分頁也開著，請關掉其他分頁再重新整理')}catch(e){}};r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>d.close();ok(d)};r.onerror=()=>no(r.error)})}
 function tx(store,mode,fn){return new Promise((ok,no)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);let out;Promise.resolve(fn(s)).then(v=>out=v);t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error)})}
 const dbAll=store=>new Promise((ok,no)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
 const dbGet=(store,id)=>new Promise((ok,no)=>{const r=db.transaction(store).objectStore(store).get(id);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const dbPut=(store,obj)=>tx(store,'readwrite',s=>{s.put(obj)});
 const dbDel=(store,id)=>tx(store,'readwrite',s=>{s.delete(id)});
 const dbClear=store=>tx(store,'readwrite',s=>{s.clear()});
+const dbKeys=store=>new Promise((ok,no)=>{const r=db.transaction(store).objectStore(store).getAllKeys();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
 
 /* =========================================================
    四、狀態
@@ -976,7 +981,7 @@ $('btnSaveCase').onclick=async()=>{
 ['cDist','cVill'].forEach(id=>$(id).addEventListener('change',()=>{if(!cur||!cur.updatedAt)return;cur.dist=$('cDist').value.trim();cur.vill=$('cVill').value.trim();saveWork().then(renderCases)}));
 function readProfileFromCase(){W.profile={cms:$('cCms').value,cat:$('cCat').value,zone:$('cZone').value,remote:$('cRemote').value,foreign:$('cForeign').value}}
 ['cCms','cCat','cZone','cRemote','cForeign'].forEach(id=>$(id).addEventListener('change',()=>{readProfileFromCase();syncCalcProfile();chip();touch()}));
-$('btnDelCase').onclick=async()=>{if(!cur){$('caseEdit').style.display='none';return}if(!await ask('確定刪除「'+cur.code+'」？此動作無法復原。'))return;await dbDel('cases',cur.id);cur=null;W=blankWork();loadWorkToForms();chip();$('caseEdit').style.display='none';renderCases();toast('已刪除')};
+$('btnDelCase').onclick=async()=>{if(!cur){$('caseEdit').style.display='none';return}if(!await ask('確定刪除「'+cur.code+'」？此動作無法復原。'))return;await dbDel('cases',cur.id);cur=null;W=blankWork();loadWorkToForms();chip();$('caseEdit').style.display='none';renderCases();await gcFiles();toast('已刪除')};
 $('btnVisit').onclick=async()=>{
   if(!cur){toast('請先儲存個案');return}
   const r=await askForm('記一次訪視',[['type','類型（例如：初評、複評、電訪、家訪）','家訪'],['note','簡短紀錄（選填）','',true]]); if(!r)return;
@@ -1690,6 +1695,7 @@ function renderAA02(){
   const warn=aaWarnings();
   $('aaLink').innerHTML=`<div class="note">對應照顧計畫（AA01）：${esc(A.type||'初次擬訂')}${A.visit?'，家訪 '+esc(A.visit):'，家訪日期未填'}・照顧問題 ${items.filter(i=>i.kind==='goal').length} 項、服務 ${items.filter(i=>i.kind==='svc').length} 項。<button class="btn sm sec" data-go="plan">看照顧計畫</button></div>`+warn.map(x=>`<div class="warn">${esc(x)}</div>`).join('');
   renderAATimeline();
+  audUrls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});audUrls=[];
   if(!openRecs.size&&L.length)openRecs.add(L[L.length-1].id);
   $('aaList').innerHTML=L.slice().reverse().map(r=>{const pv=prevRec(W,r),no=L.findIndex(x=>x.id===r.id)+1;const pI=k=>pv&&(pv.items||[]).find(x=>x.key===k);
     const sv=(r.items||[]).filter(i=>i.kind==='svc'),gl=(r.items||[]).filter(i=>i.kind==='goal');
@@ -1703,6 +1709,11 @@ function renderAA02(){
     <h3>三、整體計畫是否適合</h3><select data-f="fit"><option${r.fit!=='需異動'?' selected':''}>維持現況</option><option${r.fit==='需異動'?' selected':''}>需異動</option></select>
     <textarea data-f="change" placeholder="異動原因、調整前後的服務內容" style="margin-top:6px;${r.fit==='需異動'?'':'display:none'}">${esc(r.change||'')}</textarea>
     <h3>四、其他處理事項（諮詢、申訴、資源連結）</h3><textarea data-f="other">${esc(r.other||'')}</textarea>
+    <h3>口述摘要（錄音、文字）</h3><div class="muted">可附上你自己口述的錄音。把口述的文字貼在下面，或用鍵盤的麥克風直接說，按「分到各欄」會先列出草稿，勾選後才帶入上面各欄。</div>
+    <div class="auds">${audList(r)}</div>
+    <div class="btns"><label class="btn sm sec" style="display:inline-block">附錄音檔<input type="file" accept="audio/*" data-audio multiple style="display:none"></label></div>
+    <textarea class="dict" data-f="dict" rows="4" placeholder="例如：今天電訪案女。居服正常使用，洗澡比較順。送餐住院期間暫停。跌倒目標進行中，這個月沒有再跌倒。計畫維持現況。">${esc(r.dict||'')}</textarea>
+    <div class="btns"><button class="btn sm" data-act="parse">分到各欄</button></div><div class="dcand">${dCandHtml(r)}</div>
     <div class="btns"><button class="btn sm sec" data-act="sync">依目前計畫補上新項目</button><button class="btn sm sec" data-act="word">匯出這筆 Word</button><button class="btn sm danger" data-act="del">刪除這筆</button></div></details>`}).join('')||'<div class="card muted">還沒有 AA02 紀錄。按「新增一筆紀錄」，會帶出照顧計畫的問題、目標和服務。</div>';
 }
 function renderAATimeline(){
@@ -1716,7 +1727,12 @@ $('aaList').addEventListener('click',async e=>{
   const st=e.target.closest('[data-st]');
   if(st){const k=st.closest('[data-k]').dataset.k,it=r.items.find(x=>x.key===k);it.status=it.status===st.dataset.st?'':st.dataset.st;st.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.st===it.status));box.querySelector('.rs').innerHTML=recSum(r);renderAATimeline();touch();return}
   const a=e.target.closest('[data-act]');if(!a)return;
-  if(a.dataset.act==='del'){if(!await ask('刪除這筆 AA02 紀錄？'))return;W.aa02=W.aa02.filter(x=>x.id!==r.id);touch();renderAA02()}
+  if(a.dataset.act==='del'){if(!await ask((r.audio||[]).length?'刪除這筆 AA02 紀錄和附的錄音檔？':'刪除這筆 AA02 紀錄？'))return;W.aa02=W.aa02.filter(x=>x.id!==r.id);delete dCands[r.id];renderAA02();await saveWork();gcFiles()}
+  if(a.dataset.act==='play'){const aid=a.closest('[data-aid]').dataset.aid;await playAudio(a.closest('[data-aid]'),aid);return}
+  if(a.dataset.act==='adel'){const aid=a.closest('[data-aid]').dataset.aid;if(!await ask('刪除這個錄音檔？'))return;r.audio=(r.audio||[]).filter(x=>x.id!==aid);await saveWork();try{await dbDel('files',aid)}catch(err){}box.querySelector('.auds').innerHTML=audList(r);toast('已刪除錄音檔');return}
+  if(a.dataset.act==='parse'){if(!(r.dict||'').trim()){toast('請先貼上或說出口述的文字');return}dCands[r.id]=parseDict(r.dict,r);box.querySelector('.dcand').innerHTML=dCandHtml(r);toast(dCands[r.id].length?`列出 ${dCands[r.id].length} 項，請勾選`:'沒有找到可以分的內容');return}
+  if(a.dataset.act==='dclear'){delete dCands[r.id];box.querySelector('.dcand').innerHTML='';return}
+  if(a.dataset.act==='dapply'){const n=applyDict(r);delete dCands[r.id];touch();renderAA02();toast(n?`已帶入 ${n} 項`:'沒有勾選的項目');return}
   if(a.dataset.act==='sync'){const pv=prevRec(W,r);let n=0;planItems(W).forEach(it=>{if(!r.items.find(x=>x.key===it.key)){const p=pv&&(pv.items||[]).find(x=>x.key===it.key);r.items.push(Object.assign(it,{status:p?p.status:'',note:p?p.note:''}));n++}});touch();renderAA02();toast(n?`已補上 ${n} 項`:'沒有新的項目')}
   if(a.dataset.act==='word')exportWord('cur','aa02',r.id);
 });
@@ -1731,9 +1747,149 @@ $('aaList').addEventListener('input',e=>{
   if(f==='date'||f==='time'||f==='method'||f==='who')box.querySelector('.rs').innerHTML=recSum(r);
   touch();
 });
-$('aaList').addEventListener('change',e=>{if(e.target.dataset.f==='date'){renderAA02()}else if(e.target.tagName==='SELECT'){const ev=new Event('input',{bubbles:true});e.target.dispatchEvent(ev)}});
+$('aaList').addEventListener('change',e=>{
+  if(e.target.hasAttribute('data-audio')){const box=e.target.closest('[data-rid]'),r=box&&W.aa02.find(x=>x.id===box.dataset.rid);const fs=[...e.target.files];e.target.value='';if(r&&fs.length)addAudio(r,fs,box);return}
+  if(e.target.dataset.dci!=null){const box=e.target.closest('[data-rid]'),L=box&&dCands[box.dataset.rid];if(L&&L[e.target.dataset.dci])L[e.target.dataset.dci].on=e.target.checked;return}
+  if(e.target.dataset.f==='date'){renderAA02()}else if(e.target.tagName==='SELECT'){const ev=new Event('input',{bubbles:true});e.target.dispatchEvent(ev)}});
 $('btnWordAA02').onclick=()=>exportWord('cur','aa02');
 $('btnPdfAA02').onclick=()=>exportPdf('cur','aa02');
+
+/* ---------- AA02 錄音檔與口述轉紀錄 ----------
+   錄音檔存在本機 IndexedDB 的 files（ArrayBuffer），紀錄裡只放檔案 id、大小、日期。
+   口述文字在本機用規則分到 AA02 各欄，不送到任何外部服務。 */
+const mb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+let audUrls=[];
+function audList(r){return (r.audio||[]).map((a,i)=>`<div class="aud" data-aid="${esc(a.id)}"><span><b>錄音 ${i+1}</b>・${esc(a.date||'')}・${mb(a.size||0)}</span><button type="button" class="btn sm sec" data-act="play">播放</button><button type="button" class="btn sm ghost" data-act="adel">刪除</button></div>`).join('')}
+const readBuf=f=>f.arrayBuffer?f.arrayBuffer():new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>no(fr.error);fr.readAsArrayBuffer(f)});
+async function addAudio(r,fs,box){
+  if(!cur){toast('請先在「個案」頁儲存個案，再附錄音檔');return}
+  let n=0;
+  for(const f of fs){
+    if(f.size>200*1048576){toast('檔案超過 200 MB，請先剪短');continue}
+    try{const buf=await readBuf(f),id=uid();await dbPut('files',{id,type:f.type||'audio/mp4',buf});
+      r.audio=r.audio||[];r.audio.push({id,name:f.name||'',type:f.type||'',size:f.size,date:today()});n++}
+    catch(err){console.error(err);toast('錄音檔存不進去，可能是手機空間不足')}
+  }
+  if(!n)return;
+  await saveWork();
+  if(navigator.storage&&navigator.storage.persist){try{await navigator.storage.persist()}catch(e){}}
+  if(box)box.querySelector('.auds').innerHTML=audList(r);
+  toast(`已附 ${n} 個錄音檔，只存在這台裝置`);
+}
+async function playAudio(el,id){
+  const old=el.querySelector('audio');if(old){old.play&&old.play().catch(()=>{});return}
+  const f=await dbGet('files',id);if(!f){toast('這台裝置上找不到這個錄音檔');return}
+  const url=URL.createObjectURL(new Blob([f.buf],{type:f.type||'audio/mp4'}));audUrls.push(url);
+  const au=document.createElement('audio');au.controls=true;au.src=url;el.appendChild(au);try{const p=au.play&&au.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+async function gcFiles(){
+  try{const keep=new Set(),add=w=>((w||{}).aa02||[]).forEach(r=>(r.audio||[]).forEach(a=>keep.add(a.id)));
+    (await dbAll('cases')).forEach(c=>add(c.work));if(cur)add(W);
+    for(const id of await dbKeys('files'))if(!keep.has(id))await dbDel('files',id)}catch(e){console.error(e)}
+}
+
+const dCands={};
+const D_SVC_ALIAS={BA:['居服','居家服務','照服員','居服員'],BB:['日照','日間照顧'],BC:['家托','家庭托顧'],CA:['專業服務','復能'],CB:['專業服務','復能'],CC:['專業服務'],CD:['專業服務'],DA:['交通車','接送','交通接送'],GA:['喘息'],SC:['短照']};
+const D_REL=['個案本人','本人','案主','個案','案妻','案夫','案子','案女','案媳','案孫','案姪','女兒','兒子','媳婦','女婿','太太','先生','配偶','孫子','孫女','外籍看護','外看','看護','家屬','鄰居','里長'];
+const D_ST={
+  svc:[['需調整',/需調整|要調整|想增加|想減少|要增加|要減少|改時段|改時間|換人|更換/],['未使用',/未使用|沒有使用|沒使用|沒在用|沒用|暫停|停用|停掉|未接受|沒去|請假/],['部分使用',/部分使用|偶爾|有時候?|不固定|次數減少|減少使用|斷斷續續/],['使用中',/使用中|正常使用|持續使用|穩定使用|都有使用|有使用|按時|順利|穩定/]],
+  goal:[['需調整',/需調整|要調整|目標調整|改目標/],['未達成',/未達成|沒有達成|沒達成|退步|惡化|變差|沒有改善|未改善|沒改善/],['達成',/已達成|有達成|達成|已改善|已經改善|問題解決|已經沒有/],['進行中',/進行中|持續|穩定|維持|進步|改善中|逐漸|慢慢/]]};
+const D_CHANGE=/需異動|要異動|需要異動|異動|調整計畫|改計畫|計畫要改|(增加|減少|停止|新增|取消).{0,6}(服務|時數|次數|額度|項目)/;
+const D_KEEP=/維持現況|維持原計畫|計畫合適|計畫適合|不需異動|不用異動|不需要調整/;
+const D_OTHER=/諮詢|申訴|轉介|連結|資源|申請|補助|輔具|無障礙|就醫|門診|住院|出院|社工|里長|關懷據點|醫院|診所|藥/;
+// 段落標題：要有編號、冒號，或完整的標題字，才當成標題（避免「計畫維持現況」被當成標題）
+const D_HEAD=[['svc',/^\s*(第?[一1][、.．]\s*)?服務(使用)?(的)?(情形|狀況)[:：]?\s*/],['goal',/^\s*(第?[二2][、.．]\s*)?目標(達成)?(的)?(情形|狀況)?[:：]?\s*/,/[二2]|情形|狀況|[:：]/],['fit',/^\s*(第?[三3][、.．]\s*)?(整體)?(照顧)?計畫(是否)?(適合|合適)?[:：]?\s*/,/[三3]|整體|是否|[:：]/],['other',/^\s*(第?[四4][、.．]\s*)?其他(處理)?(事項)?[:：]?\s*/,/[四4]|事項|[:：]/]];
+const D_GENERIC=new Set(['照顧','服務','協助','陪同','日常','生活','活動','訓練','指導','支持','協談','服務費','費用']);
+const D_SYN={'沐浴':['洗澡'],'洗頭':['洗頭髮'],'接送':['坐車','交通車'],'送餐':['餐食'],'備餐':['煮飯','做飯']};
+function dAliases(it){
+  const lab=(it.label||'').replace(/^\d+\.\s*/,'');
+  if(it.kind==='svc'){const m=lab.match(/^([A-Z]{2})(\d+)\s*(.*)$/);if(!m)return {spec:[lab],grp:[]};
+    const parts=m[3].split(/[及與和、／\/（）()\s]+/).filter(x=>x.length>=2),spec=[new RegExp(m[1]+'\\s*'+m[2],'i')];
+    const add=x=>{if(x&&x.length>=2&&!D_GENERIC.has(x)&&!spec.includes(x)){spec.push(x);(D_SYN[x]||[]).forEach(y=>spec.push(y))}};
+    parts.forEach(p=>{add(p);if(p.length>=5){add(p.slice(-4));add(p.slice(0,4))}if(p.length>=4)add(p.slice(-2))});
+    return {spec,grp:D_SVC_ALIAS[m[1]]||[]}}
+  const a=[lab],b=lab.replace(/(的)?(問題|困難|障礙|風險|能力|不足|功能|照顧)$/,'');if(b.length>=2&&b!==lab)a.push(b);return {spec:a,grp:[]};
+}
+const dHas=(c,x)=>x instanceof RegExp?x.test(c):c.includes(x);
+function dStatus(c,kind){for(const [st,re] of D_ST[kind==='goal'?'goal':'svc'])if(re.test(c))return st;return ''}
+function dMeta(t){
+  const o={};const T=t.replace(/\s+/g,' ');
+  if(/今天|今日|本日/.test(T))o.date=today();else if(/昨天|昨日/.test(T)){const d=new Date(Date.now()-864e5);o.date=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+  const dm=T.match(/(\d{1,2})\s*[月\/]\s*(\d{1,2})\s*[日號]?/);
+  if(dm&&!o.date){const mo=+dm[1],da=+dm[2];if(mo>=1&&mo<=12&&da>=1&&da<=31){let y=+today().slice(0,4);const ds=y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0');o.date=ds>today()?(y-1)+ds.slice(4):ds}}
+  const tm=T.match(/(上午|早上|中午|下午|晚上)?\s*(\d{1,2})\s*(?:點|:|：)\s*(\d{1,2}|半)?\s*分?/);
+  if(tm&&/點|:|：/.test(tm[0])){let h=+tm[2],m=tm[3]==='半'?30:(+tm[3]||0);if(/下午|晚上/.test(tm[1]||'')&&h<12)h+=12;if(h<24&&m<60)o.time=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+  if(/視訊/.test(T))o.method='視訊';else if(/家訪|到宅|到家裡|居家訪視/.test(T))o.method='家訪';else if(/電訪|電話訪視|打電話|通電話|電話聯繫|電聯/.test(T))o.method='電訪';
+  const cm=T.match(/CMS\s*(?:第)?\s*([2-8])\s*級?/i)||T.match(/第\s*([2-8])\s*級/);if(cm)o.cms=cm[1];
+  const sen=t.split(/[。；;！!？?\n]+/).filter(x=>/電訪|家訪|視訊|聯繫|聯絡|通話|訪視|電話|電聯/.test(x));const who=[];
+  sen.slice(0,2).forEach(x=>{let y=x;D_REL.forEach(w=>{if(y.includes(w)){let n=/^(本人|案主|個案)$/.test(w)?'個案本人':w==='外看'?'外籍看護':w;if(!who.includes(n))who.push(n);y=y.split(w).join('')}})});
+  if(who.length)o.who=who.slice(0,3).join('、');
+  return o;
+}
+const D_METAWORDS=/今天|今日|本日|昨天|昨日|本次|這次|本月|這個月|上午|早上|中午|下午|晚上|\d{1,2}\s*[月\/]\s*\d{1,2}\s*[日號]?|\d{1,2}\s*[點:：]\s*(\d{1,2}|半)?\s*分?|電話訪視|居家訪視|電訪|家訪|視訊|電聯|打電話給?|通電話|電話|聯繫|聯絡|訪視|通話|個管|有|跟|與|和|及|給|了|CMS\s*第?\s*[2-8]\s*級?|第\s*[2-8]\s*級/gi;
+function dMetaOnly(c){let y=c;D_REL.forEach(w=>{y=y.split(w).join('')});return y.replace(D_METAWORDS,'').replace(/[\s,，、:：]/g,'').length<=1}
+function parseDict(text,r){
+  const items=r.items||[],al=items.map(it=>({it,a:dAliases(it)})),notes={},stat={},other=[],change=[],un=[];let fit='',sec='';
+  const match=c=>{let h=al.filter(x=>x.a.spec.some(s=>dHas(c,s))).map(x=>x.it);if(!h.length)h=al.filter(x=>x.a.grp.some(s=>c.includes(s))).map(x=>x.it);return h};
+  String(text).replace(/\r/g,'').split(/[。；;！!？?\n]+/).forEach(sen=>{let last=null,lastCh=false;
+    sen.split(/[，,]+/).forEach(c0=>{let c=c0.trim();if(!c)return;const prevCh=lastCh;lastCh=false;
+      for(const [k,re,need] of D_HEAD){const m=c.match(re);if(m&&m[0].trim()&&(!need||need.test(m[0]))){sec=k;c=c.slice(m[0].length).trim();break}}
+      if(!c||dMetaOnly(c))return;
+      const isKeep=D_KEEP.test(c),isCh=!isKeep&&(D_CHANGE.test(c)||(prevCh&&!match(c).length));if(isCh)lastCh=true;
+      let hit=match(c);
+      if(!hit.length&&last&&!D_OTHER.test(c)&&!isCh&&!isKeep)hit=last;
+      if(isCh){fit='需異動';change.push(c)}else if(isKeep&&!fit)fit='維持現況';
+      if(hit.length){hit.forEach(it=>{(notes[it.key]=notes[it.key]||[]).push(c);const st=dStatus(c,it.kind);if(st)stat[it.key]=st});last=hit;return}
+      if(isCh||isKeep)return;
+      if(sec==='fit'&&fit!=='維持現況'){change.push(c);return}
+      if(sec==='other'||D_OTHER.test(c)){other.push(c);return}
+      un.push(c);
+    })});
+  const out=[],m=dMeta(text);
+  if(m.date&&m.date!==r.date)out.push({t:'date',v:m.date,on:true});
+  if(m.time&&m.time!==r.time)out.push({t:'time',v:m.time,on:true});
+  if(m.method&&m.method!==r.method)out.push({t:'method',v:m.method,on:true});
+  if(m.who&&m.who!==r.who)out.push({t:'who',v:m.who,on:true});
+  if(m.cms&&String(m.cms)!==String(r.cms))out.push({t:'cms',v:m.cms,on:true});
+  items.forEach(it=>{if(stat[it.key]&&stat[it.key]!==it.status)out.push({t:'st',k:it.key,v:stat[it.key],on:true});
+    if(notes[it.key]){const v=notes[it.key].join('，');if(v!==it.note)out.push({t:'note',k:it.key,v,old:it.note||'',on:true})}});
+  const missed=items.filter(it=>!notes[it.key]&&it.note);
+  if(missed.length)out.push({t:'clear',ks:missed.map(it=>it.key),v:missed.map(it=>it.label).join('、'),on:false});
+  if(fit&&fit!==r.fit)out.push({t:'fit',v:fit,on:true});
+  if(change.length)out.push({t:'change',v:change.join('，'),on:true});
+  if(other.length)out.push({t:'other',v:other.join('，'),on:true});
+  if(un.length)out.push({t:'un',v:un.join('，'),on:true});
+  return out;
+}
+function dCandTxt(c,r){
+  const it=k=>(r.items||[]).find(x=>x.key===k)||{label:k};
+  switch(c.t){
+    case 'date':return `日期：${c.v}`;case 'time':return `時間：${c.v}`;case 'method':return `方式：${c.v}`;case 'who':return `聯繫對象：${c.v}`;case 'cms':return `本次 CMS 等級：第 ${c.v} 級`;
+    case 'st':return `${it(c.k).label}：標成「${c.v}」`;
+    case 'note':return `${it(c.k).label} 的備註：${c.v}`;
+    case 'clear':return `沒提到的項目，清空沿用上一筆的備註：${c.v}`;
+    case 'fit':return `三、整體計畫：${c.v}`;case 'change':return `三、異動內容：${c.v}`;
+    case 'other':return `四、其他處理事項：${c.v}`;case 'un':return `沒分到的句子，放到四、其他處理事項：${c.v}`;
+  }return '';
+}
+function dCandHtml(r){const L=dCands[r.id];if(!L||!L.length)return '';
+  return `<div class="cand"><b>分好的草稿</b>（不對的取消勾選，帶入後還可以再改）
+    ${L.map((c,i)=>`<label><input type="checkbox" data-dci="${i}"${c.on?' checked':''}><span>${esc(dCandTxt(c,r))}${c.t==='note'&&c.old?`<small>取代原本：${esc(c.old)}</small>`:''}</span></label>`).join('')}
+    <div class="btns"><button type="button" class="btn sm" data-act="dapply">帶入勾選的項目</button><button type="button" class="btn sm ghost" data-act="dclear">不用了</button></div></div>`}
+function applyDict(r){
+  const L=(dCands[r.id]||[]).filter(c=>c.on),it=k=>(r.items||[]).find(x=>x.key===k),add=(a,b)=>a&&a.trim()?a.trim()+'\n'+b:b;let n=0;
+  L.forEach(c=>{n++;
+    if(['date','time','method','who'].includes(c.t))r[c.t]=c.v;
+    else if(c.t==='cms'){r.cms=c.v;const last=recsAsc(W).slice(-1)[0];if(last&&last.id===r.id&&W.profile.cms!==r.cms){W.profile.cms=r.cms;fillCaseForm();syncCalcProfile();chip()}}
+    else if(c.t==='st'){const x=it(c.k);if(x)x.status=c.v}
+    else if(c.t==='note'){const x=it(c.k);if(x)x.note=c.v}
+    else if(c.t==='clear')c.ks.forEach(k=>{const x=it(k);if(x)x.note=''});
+    else if(c.t==='fit')r.fit=c.v;
+    else if(c.t==='change'){r.change=add(r.change,c.v);if(r.fit!=='需異動'&&!L.some(y=>y.t==='fit'))r.fit='需異動'}
+    else if(c.t==='other'||c.t==='un')r.other=add(r.other,c.v);
+  });
+  return n;
+}
 
 /* ---------- 結案卡片 ---------- */
 $('clReason').innerHTML='<option value="">請選擇</option>'+CLOSE_REASONS.map(x=>`<option>${x}</option>`).join('');
@@ -1811,12 +1967,13 @@ $('btnDelRes').onclick=async()=>{if(!editingRes||!await ask('刪除「'+editingR
    十二、備份、說明
    ========================================================= */
 const enc=new TextEncoder(),dec=new TextDecoder();
-const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 async function deriveKey(pass,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function buildBackup(){
   if(cur)await saveWork();
   const data={app:'acm-tool',ver:1,exportedAt:new Date().toISOString(),cases:await dbAll('cases'),resources:await dbAll('resources')};
+  if($('bkAudio').checked){await gcFiles();data.files=(await dbAll('files')).map(f=>({id:f.id,type:f.type||'',data:b64(f.buf)}))}
   let out=JSON.stringify(data), pass=$('bkPass').value;
   if(pass){if(!crypto.subtle){toast('這個環境不支援加密，請用網址開啟');return null}const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const key=await deriveKey(pass,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(out));out=JSON.stringify({app:'acm-tool',enc:'AES-GCM',salt:b64(salt),iv:b64(iv),data:b64(ct)})}
   return {out,pass};
@@ -1839,20 +1996,22 @@ async function importText(text){
     if(obj.app!=='acm-tool'||!Array.isArray(obj.cases)){toast('不是本工具的備份檔');return}
     const mode=$('impMode').value;
     if(mode==='replace'&&!await ask('全部取代會刪除這台裝置上現有的個案與資源，確定嗎？'))return;
-    if(mode==='replace'){await dbClear('cases');await dbClear('resources')}
+    if(mode==='replace'){await dbClear('cases');await dbClear('resources');await dbClear('files')}
     const exist=await dbAll('cases');let n=0;
     for(const c of obj.cases){const same=exist.find(x=>x.id===c.id||x.code===c.code);if(same&&mode==='merge'){if((c.updatedAt||'')<=(same.updatedAt||''))continue;c.id=same.id}await dbPut('cases',c);n++}
     const er=await dbAll('resources');for(const r of (obj.resources||[])){if(mode==='merge'&&er.find(x=>x.id===r.id||x.name===r.name))continue;await dbPut('resources',r)}
+    const ef=new Set(await dbKeys('files'));let nf=0;for(const f of (obj.files||[])){if(!f||!f.id||!f.data||ef.has(f.id))continue;await dbPut('files',{id:f.id,type:f.type||'',buf:unb64(f.data).buffer});nf++}
     await dbPut('meta',{id:'seeded',v:1});
-    resources=await dbAll('resources');cur=null;W=blankWork();loadWorkToForms();chip();renderCases();$('caseEdit').style.display='none';toast(`已匯入 ${n} 位個案`);
+    resources=await dbAll('resources');cur=null;W=blankWork();loadWorkToForms();chip();renderCases();$('caseEdit').style.display='none';await gcFiles();toast(`已匯入 ${n} 位個案${nf?`、${nf} 個錄音檔`:''}`);
   }catch(err){console.error(err);toast('匯入失敗：檔案格式不正確')}
 }
-$('btnWipe').onclick=async()=>{if(!await ask('刪除這台裝置上的全部個案與資源？建議先匯出備份。'))return;if(await askText('請輸入「刪除」確認')!=='刪除')return;await dbClear('cases');await dbClear('resources');await dbClear('meta');cur=null;W=blankWork();await loadRes();loadWorkToForms();chip();renderCases();$('caseEdit').style.display='none';toast('已全部刪除')};
+$('btnWipe').onclick=async()=>{if(!await ask('刪除這台裝置上的全部個案與資源？建議先匯出備份。'))return;if(await askText('請輸入「刪除」確認')!=='刪除')return;await dbClear('cases');await dbClear('resources');await dbClear('meta');await dbClear('files');cur=null;W=blankWork();await loadRes();loadWorkToForms();chip();renderCases();$('caseEdit').style.display='none';toast('已全部刪除')};
 async function renderSetting(){
   const lb=await dbGet('meta','lastBackup');const n=(await dbAll('cases')).length;
   let s=`目前有 ${n} 位個案。上次匯出備份：${lb?lb.at.slice(0,10):'尚未備份'}。`;
   if(navigator.storage&&navigator.storage.persisted){const p=await navigator.storage.persisted();s+=p?' 瀏覽器已設為長期保存。':' 瀏覽器可能在空間不足時清除資料，請定期備份。'}
   $('storageInfo').textContent=s;
+  try{await gcFiles();const fs=await dbAll('files');$('bkAudioInfo').textContent=fs.length?`（目前 ${fs.length} 個，約 ${mb(fs.reduce((a,f)=>a+((f.buf&&f.buf.byteLength)||0),0))}，備份檔會變大）`:'（目前沒有錄音檔）'}catch(e){}
   const q=RULE.quota;
   $('ruleInfo').innerHTML=`<div class="note">依據：${esc(RULE.name)}<br>使用附表：${esc(RULE.tables)}<br>施行日：${esc(RULE.effective)}<br>查證日期：${esc(RULE.checked)}</div>
   <table><tr><th>等級</th><th class="n">照顧及專業（月）</th><th class="n">外看 30%</th><th class="n">喘息（年）</th></tr>${[2,3,4,5,6,7,8].map(l=>`<tr><td>第 ${l} 級</td><td class="n">${fmt(q[l])}</td><td class="n">${fmt(q[l]*RULE.foreignRatio)}</td><td class="n">${fmt(RULE.resp(l))}</td></tr>`).join('')}</table>
