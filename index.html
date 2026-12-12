@@ -84,6 +84,10 @@ details.grp>div{padding:0 12px 10px}
 .case-list .it .s{font-size:12px;color:var(--muted)}
 .case-list .acts{display:flex;gap:6px;flex-shrink:0}
 .case-list .closed-tg{width:100%;margin-top:12px}
+.hitcase{margin-top:12px;font-weight:700;color:var(--orange)}
+.hit{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font:inherit;font-size:14px;color:var(--brown);cursor:pointer}
+.hit small{display:block;color:var(--muted);font-size:12px}
+.hit mark{background:#FFE7C2;color:inherit;padding:0 2px;border-radius:3px}
 .pill{display:inline-block;background:var(--soft);color:var(--orange);font-size:12px;border-radius:999px;padding:1px 8px;margin-left:4px}
 .prob{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}
 .prob .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
@@ -209,8 +213,10 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
     <h2>個案清單</h2>
     <div class="note">資料只存在這台裝置的瀏覽器裡，不會上傳任何伺服器。建議用代號（例如 A-1203）記錄，不必填身分證字號或完整地址。</div>
     <div class="row">
-      <div><input type="text" id="caseSearch" placeholder="搜尋代號或稱呼"></div>
+      <div><input type="text" id="caseSearch" placeholder="搜尋代號、稱呼或里別"></div>
+      <div><select id="caseMode"><option value="case">找個案（代號、稱呼、里別）</option><option value="text">找紀錄內容（所有個案）</option></select></div>
     </div>
+    <div class="row" id="villRow" style="margin-top:8px;display:none"><div><select id="villFilter"></select></div></div>
     <div class="btns"><button class="btn" id="btnNewCase">＋ 新增個案</button><button class="btn ghost" id="btnScratch">不建檔，直接試算</button></div>
     <div class="case-list" id="caseList" style="margin-top:10px"></div>
   </div>
@@ -242,6 +248,11 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
         <select id="cForeign"><option value="0">否</option><option value="1">是（照顧及專業服務額度只給 30%）</option></select></div>
       <div><label class="f">首次評估日期</label><input type="date" id="cDate"></div>
     </div>
+    <div class="row" style="margin-top:8px">
+      <div><label class="f">行政區（選填）</label><input type="text" id="cDist" list="distList" placeholder="例如 中山區"></div>
+      <div><label class="f">里（選填，不必填地址）</label><input type="text" id="cVill" placeholder="例如 晴光里"></div>
+    </div>
+    <datalist id="distList"><option value="中正區"><option value="大同區"><option value="中山區"><option value="松山區"><option value="大安區"><option value="萬華區"><option value="信義區"><option value="士林區"><option value="北投區"><option value="內湖區"><option value="南港區"><option value="文山區"></datalist>
     <div class="btns">
       <button class="btn" id="btnSaveCase">儲存</button>
       <button class="btn sec" id="btnVisit">記一次訪視（保存目前狀態）</button>
@@ -551,7 +562,7 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 </section>
 
 </main>
-<footer>A 個管工作台 試用版 v1.6.1（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<footer>A 個管工作台 試用版 v1.6.2（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
 <div class="bottombar no-print"><div class="info" id="bbInfo">未選個案</div><button class="btn" id="btnBottomWord">匯出 Word</button></div>
 <div class="toast" id="toast"></div>
 <div id="imgView"><img alt="截圖"></div>
@@ -895,20 +906,50 @@ async function saveWork(){if(!cur)return;cur.work=JSON.parse(JSON.stringify(W));
    六、個案
    ========================================================= */
 let closedOpen=false;
+const villOf=c=>[c.dist,c.vill].filter(Boolean).join(' ');
+// 跨個案找紀錄內容：照顧計畫、AA01、評估補充、目標、AA02、結案、訪視紀錄
+function caseTexts(c){
+  const w=c.work||{},A=w.aa||{},out=[],add=(lab,date,text,go,rid)=>{if(text&&String(text).trim())out.push({lab,date:date||'',text:String(text),go,rid})};
+  add('照顧計畫',A.visit,(w.plan||{}).text,'plan');
+  add('AA01',A.visit,[A.diff,A.coNote].filter(Boolean).join('\n'),'plan');
+  const n=w.notes||{};add('現況評估補充','',[n.living,n.health,n.wish,n.other].filter(Boolean).join('\n'),'assess');
+  add('照顧問題與目標','',[w.otherProb,...Object.values(w.goalsBy||{}).flatMap(g=>[g.short,g.mid,g.long])].filter(Boolean).join('\n'),'goals');
+  (w.aa02||[]).forEach(r=>add('AA02 紀錄',r.date,[r.who,...(r.items||[]).map(i=>i.note?((i.label||'')+'：'+i.note):''),r.fit==='需異動'?r.change:'',r.other].filter(Boolean).join('\n'),'aa02',r.id));
+  const C=w.close||{};add('結案紀錄',C.date,[C.reasonNote,C.summary,C.refer,C.story].filter(Boolean).join('\n'),'close');
+  (c.visits||[]).forEach(v=>add('訪視紀錄（'+(v.type||'')+'）',v.date,v.note,'cases'));
+  return out;
+}
+function snip(t,q){const lt=t.toLowerCase(),lq=q.toLowerCase(),out=[];let i=lt.indexOf(lq);while(i>=0&&out.length<3){const a=Math.max(0,i-18),b=Math.min(t.length,i+q.length+28);out.push((a?'…':'')+esc(t.slice(a,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length,b))+(b<t.length?'…':''));i=lt.indexOf(lq,b)}return out.join('　').replace(/\n/g,' ')}
+function renderTextHits(all,q){
+  if(!q){$('caseList').innerHTML='<div class="muted" style="padding:10px 0">輸入關鍵字，例如「跌倒」，會列出哪些個案的照顧計畫、AA01、AA02、結案或訪視紀錄寫過。</div>';return}
+  let n=0,h='';
+  all.forEach(c=>{if(n>=150)return;const hs=caseTexts(c).filter(x=>x.text.toLowerCase().includes(q.toLowerCase()));if(!hs.length)return;
+    h+=`<div class="hitcase">${esc(c.code)}${c.name?'・'+esc(c.name):''}${c.closed?'<span class="pill">已結案</span>':''}</div>`+hs.map(x=>{n++;return `<button class="hit" data-hit-case="${esc(c.id)}" data-hit-go="${x.go}"${x.rid?` data-hit-rid="${esc(x.rid)}"`:''}><small>${esc(x.lab)}${x.date?'・'+esc(x.date):''}</small>${snip(x.text,q)}</button>`}).join('')});
+  $('caseList').innerHTML=n?`<div class="muted">找到 ${n} 處，點一下開啟該個案的那份紀錄。</div>`+h:`<div class="muted" style="padding:10px 0">所有個案的紀錄裡都沒有「${esc(q)}」。</div>`;
+}
 const dtShort=iso=>{const d=new Date(iso);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`};
 async function renderCases(){
   const all=(await dbAll('cases')).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
   const q=$('caseSearch').value.trim();
-  const list=all.filter(c=>!q||(c.code+' '+(c.name||'')).includes(q));
-  const row=c=>`<div class="it"><div><div class="t">${esc(c.code)}${c.name?'・'+esc(c.name):''}<span class="pill">CMS ${esc(c.work?.profile?.cms||'')}</span></div><div class="s">最後更新 ${esc((c.updatedAt||'').slice(0,10))}・訪視 ${(c.visits||[]).length} 次${c.closed?`<br>結案日 ${esc(c.closedAt||'未填')}${c.closedMarkedAt?'・'+esc(dtShort(c.closedMarkedAt))+' 按了結案':''}`:''}</div></div><div class="acts">${c.closed?`<button class="btn sm ghost" data-reopen="${esc(c.id)}">移回</button>`:''}<button class="btn sm ${cur&&cur.id===c.id?'':'sec'}" data-open="${esc(c.id)}">${cur&&cur.id===c.id?'使用中':'開啟'}</button></div></div>`;
+  const vs=[...new Set(all.map(villOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  $('villRow').style.display=vs.length&&$('caseMode').value==='case'?'':'none';
+  const vf=vs.includes($('villFilter').value)?$('villFilter').value:'';
+  $('villFilter').innerHTML=`<option value="">全部里別（${all.length} 位）</option>`+vs.map(v=>`<option${v===vf?' selected':''}>${esc(v)}</option>`).join('');
+  if($('caseMode').value==='text'){renderTextHits(all,q);return}
+  const list=all.filter(c=>(!q||(c.code+' '+(c.name||'')+' '+villOf(c)).includes(q))&&(!vf||villOf(c)===vf));
+  const row=c=>`<div class="it"><div><div class="t">${esc(c.code)}${c.name?'・'+esc(c.name):''}<span class="pill">CMS ${esc(c.work?.profile?.cms||'')}</span></div><div class="s">${villOf(c)?esc(villOf(c))+'・':''}最後更新 ${esc((c.updatedAt||'').slice(0,10))}・訪視 ${(c.visits||[]).length} 次${c.closed?`<br>結案日 ${esc(c.closedAt||'未填')}${c.closedMarkedAt?'・'+esc(dtShort(c.closedMarkedAt))+' 按了結案':''}`:''}</div></div><div class="acts">${c.closed?`<button class="btn sm ghost" data-reopen="${esc(c.id)}">移回</button>`:''}<button class="btn sm ${cur&&cur.id===c.id?'':'sec'}" data-open="${esc(c.id)}">${cur&&cur.id===c.id?'使用中':'開啟'}</button></div></div>`;
   const act=list.filter(c=>!c.closed),cl=list.filter(c=>c.closed),open=closedOpen||(!!q&&cl.length>0);
   let h=act.length?act.map(row).join(''):(cl.length?'<div class="muted" style="padding:10px 0">'+(q?'服務中的個案沒有符合的。':'個案都收到下面的「已結案」了。')+'</div>':'<div class="muted" style="padding:10px 0">'+(q?'找不到符合的個案。':'還沒有個案。按「新增個案」開始，或直接試算。')+'</div>');
   if(cl.length)h+=`<button class="btn ghost closed-tg" id="btnClosedToggle">已結案 ${cl.length} 位（點一下${open?'收起':'展開'}）</button>`+(open?`<div class="muted" style="margin:6px 0">按「標記為已結案」的個案會收到這裡。資料都還在這台裝置，點「開啟」照常可以看、可以改、可以匯出；重新開案按「移回」就回到上面的清單。</div>`+cl.map(row).join(''):'');
   $('caseList').innerHTML=h;
 }
-$('caseSearch').addEventListener('input',renderCases);
+$('caseSearch').addEventListener('input',()=>{clearTimeout(renderCases._t);renderCases._t=setTimeout(renderCases,200)});
+$('caseMode').addEventListener('change',()=>{$('caseSearch').placeholder=$('caseMode').value==='text'?'輸入要找的字，例如 跌倒':'搜尋代號、稱呼或里別';renderCases()});
+$('villFilter').addEventListener('change',renderCases);
 $('caseList').addEventListener('click',async e=>{
   if(e.target.closest('#btnClosedToggle')){closedOpen=!closedOpen;renderCases();return}
+  const hb=e.target.closest('[data-hit-case]');
+  if(hb){const pg=hb.dataset.hitGo,rid=hb.dataset.hitRid;await openCase(hb.dataset.hitCase);if(rid)openRecs=new Set([rid]);if(pg!=='cases')go(pg);else go('cases');return}
   const rb=e.target.closest('[data-reopen]');
   if(rb){const id=rb.dataset.reopen;if(cur&&cur.id===id){cur.closed=false;cur.closedAt='';cur.closedMarkedAt='';await saveWork();renderClose();chip()}else{const c=await dbGet('cases',id);if(!c)return;c.closed=false;c.closedAt='';c.closedMarkedAt='';await dbPut('cases',c)}renderCases();toast('已移回服務中的清單');return}
   const b=e.target.closest('[data-open]');if(!b)return;await openCase(b.dataset.open)});
@@ -920,7 +961,7 @@ async function openCase(id){
   toast('已開啟 '+cur.code);go('home');
 }
 function fillCaseForm(){
-  $('cCode').value=cur?cur.code:''; $('cName').value=cur?(cur.name||''):''; $('cDate').value=cur?(cur.firstDate||''):today();
+  $('cCode').value=cur?cur.code:''; $('cName').value=cur?(cur.name||''):''; $('cDist').value=cur?(cur.dist||''):''; $('cVill').value=cur?(cur.vill||''):''; $('cDate').value=cur?(cur.firstDate||''):today();
   $('cCms').value=W.profile.cms;$('cCat').value=W.profile.cat;$('cZone').value=W.profile.zone;$('cRemote').value=W.profile.remote;$('cForeign').value=W.profile.foreign;
 }
 $('btnNewCase').onclick=async()=>{if(cur)await saveWork();cur=null;W=blankWork();fillCaseForm();$('cDate').value=today();loadWorkToForms();chip();renderVisits();$('caseEdit').style.display='block';$('cCode').focus();renderCases()};
@@ -929,9 +970,10 @@ $('btnSaveCase').onclick=async()=>{
   const code=$('cCode').value.trim(); if(!code){toast('請填個案代號');return}
   readProfileFromCase();
   if(!cur){cur={id:uid(),createdAt:new Date().toISOString(),visits:[]}}
-  cur.code=code; cur.name=$('cName').value.trim(); cur.firstDate=$('cDate').value;
+  cur.code=code; cur.name=$('cName').value.trim(); cur.firstDate=$('cDate').value; cur.dist=$('cDist').value.trim(); cur.vill=$('cVill').value.trim();
   const isNew=!cur.updatedAt; await saveWork(); chip(); renderCases(); renderVisits(); toast('已儲存');if(isNew)go('home');
 };
+['cDist','cVill'].forEach(id=>$(id).addEventListener('change',()=>{if(!cur||!cur.updatedAt)return;cur.dist=$('cDist').value.trim();cur.vill=$('cVill').value.trim();saveWork().then(renderCases)}));
 function readProfileFromCase(){W.profile={cms:$('cCms').value,cat:$('cCat').value,zone:$('cZone').value,remote:$('cRemote').value,foreign:$('cForeign').value}}
 ['cCms','cCat','cZone','cRemote','cForeign'].forEach(id=>$(id).addEventListener('change',()=>{readProfileFromCase();syncCalcProfile();chip();touch()}));
 $('btnDelCase').onclick=async()=>{if(!cur){$('caseEdit').style.display='none';return}if(!await ask('確定刪除「'+cur.code+'」？此動作無法復原。'))return;await dbDel('cases',cur.id);cur=null;W=blankWork();loadWorkToForms();chip();$('caseEdit').style.display='none';renderCases();toast('已刪除')};
