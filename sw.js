@@ -1,5 +1,5 @@
 // 離線快取：第一次開啟後，之後沒網路也能用
-const CACHE = 'acm-tool-v1.6.3';
+const CACHE = 'acm-tool-v1.6.4';
 // 文字辨識檔（ocr/，約 6 MB）另外放，第一次用到才下載，換版本也不會重抓
 const OCR_CACHE = 'acm-ocr-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];

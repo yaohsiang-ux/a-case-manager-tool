@@ -566,7 +566,7 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 </section>
 
 </main>
-<footer>A 個管工作台 試用版 v1.6.3（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<footer>A 個管工作台 試用版 v1.6.4（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
 <div class="bottombar no-print"><div class="info" id="bbInfo">未選個案</div><button class="btn" id="btnBottomWord">匯出 Word</button></div>
 <div class="toast" id="toast"></div>
 <div id="imgView"><img alt="截圖"></div>
@@ -1713,7 +1713,7 @@ function renderAA02(){
     <div class="auds">${audList(r)}</div>
     <div class="btns"><label class="btn sm sec" style="display:inline-block">附錄音檔<input type="file" accept="audio/*" data-audio multiple style="display:none"></label></div>
     <textarea class="dict" data-f="dict" rows="4" placeholder="例如：今天電訪案女。居服正常使用，洗澡比較順。送餐住院期間暫停。跌倒目標進行中，這個月沒有再跌倒。計畫維持現況。">${esc(r.dict||'')}</textarea>
-    <div class="btns"><button class="btn sm" data-act="parse">分到各欄</button></div><div class="dcand">${dCandHtml(r)}</div>
+    <div class="btns"><button class="btn sm" data-act="parse">分到各欄</button><button class="btn sm ghost" data-act="sample">放範例試試</button></div><div class="dcand">${dCandHtml(r)}</div>
     <div class="btns"><button class="btn sm sec" data-act="sync">依目前計畫補上新項目</button><button class="btn sm sec" data-act="word">匯出這筆 Word</button><button class="btn sm danger" data-act="del">刪除這筆</button></div></details>`}).join('')||'<div class="card muted">還沒有 AA02 紀錄。按「新增一筆紀錄」，會帶出照顧計畫的問題、目標和服務。</div>';
 }
 function renderAATimeline(){
@@ -1731,6 +1731,7 @@ $('aaList').addEventListener('click',async e=>{
   if(a.dataset.act==='play'){const aid=a.closest('[data-aid]').dataset.aid;await playAudio(a.closest('[data-aid]'),aid);return}
   if(a.dataset.act==='adel'){const aid=a.closest('[data-aid]').dataset.aid;if(!await ask('刪除這個錄音檔？'))return;r.audio=(r.audio||[]).filter(x=>x.id!==aid);await saveWork();try{await dbDel('files',aid)}catch(err){}box.querySelector('.auds').innerHTML=audList(r);toast('已刪除錄音檔');return}
   if(a.dataset.act==='parse'){if(!(r.dict||'').trim()){toast('請先貼上或說出口述的文字');return}dCands[r.id]=parseDict(r.dict,r);box.querySelector('.dcand').innerHTML=dCandHtml(r);toast(dCands[r.id].length?`列出 ${dCands[r.id].length} 項，請勾選`:'沒有找到可以分的內容');return}
+  if(a.dataset.act==='sample'){if((r.dict||'').trim()&&!await ask('口述摘要已經有文字，要換成範例嗎？'))return;r.dict=dictSample(r);box.querySelector('[data-f=dict]').value=r.dict;touch();dCands[r.id]=parseDict(r.dict,r);box.querySelector('.dcand').innerHTML=dCandHtml(r);toast('已放入範例，下面是分好的草稿；不想帶入就按「不用了」');return}
   if(a.dataset.act==='dclear'){delete dCands[r.id];box.querySelector('.dcand').innerHTML='';return}
   if(a.dataset.act==='dapply'){const n=applyDict(r);delete dCands[r.id];touch();renderAA02();toast(n?`已帶入 ${n} 項`:'沒有勾選的項目');return}
   if(a.dataset.act==='sync'){const pv=prevRec(W,r);let n=0;planItems(W).forEach(it=>{if(!r.items.find(x=>x.key===it.key)){const p=pv&&(pv.items||[]).find(x=>x.key===it.key);r.items.push(Object.assign(it,{status:p?p.status:'',note:p?p.note:''}));n++}});touch();renderAA02();toast(n?`已補上 ${n} 項`:'沒有新的項目')}
@@ -1811,7 +1812,7 @@ function dAliases(it){
   const a=[lab],b=lab.replace(/(的)?(問題|困難|障礙|風險|能力|不足|功能|照顧)$/,'');if(b.length>=2&&b!==lab)a.push(b);return {spec:a,grp:[]};
 }
 const dHas=(c,x)=>x instanceof RegExp?x.test(c):c.includes(x);
-function dStatus(c,kind){for(const [st,re] of D_ST[kind==='goal'?'goal':'svc'])if(re.test(c))return st;return ''}
+function dStatus(c,kind){c=c.replace(/(沒有|沒|未|不再|並未)(再)?(退步|惡化|變差)/g,'穩定');for(const [st,re] of D_ST[kind==='goal'?'goal':'svc'])if(re.test(c))return st;return ''}
 function dMeta(t){
   const o={};const T=t.replace(/\s+/g,' ');
   if(/今天|今日|本日/.test(T))o.date=today();else if(/昨天|昨日/.test(T)){const d=new Date(Date.now()-864e5);o.date=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
@@ -1860,6 +1861,18 @@ function parseDict(text,r){
   if(other.length)out.push({t:'other',v:other.join('，'),on:true});
   if(un.length)out.push({t:'un',v:un.join('，'),on:true});
   return out;
+}
+// 範例口述：用這筆紀錄自己的服務與目標組出來，讓沒有錄音時也能試分欄
+function dictSample(r){
+  const sv=(r.items||[]).filter(i=>i.kind==='svc'),gl=(r.items||[]).filter(i=>i.kind==='goal');
+  const sn=i=>(i.label||'').replace(/^[A-Z]{2}\d+\s*/,''),gn=i=>(i.label||'').replace(/^\d+\.\s*/,'');
+  const L=['今天電訪案女'];
+  if(sv[0])L.push(sn(sv[0])+'正常使用，案女說狀況穩定');
+  if(sv[1])L.push(sn(sv[1])+'這個月暫停兩次，部分使用');
+  if(gl[0])L.push(gn(gl[0])+'進行中，這個月沒有變差');
+  if(gl[1])L.push(gn(gl[1])+'已達成');
+  L.push('案女詢問輔具補助，已提供申請資訊','計畫維持現況');
+  return L.join('。')+'。';
 }
 function dCandTxt(c,r){
   const it=k=>(r.items||[]).find(x=>x.key===k)||{label:k};
