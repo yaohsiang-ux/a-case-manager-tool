@@ -82,6 +82,8 @@ details.grp>div{padding:0 12px 10px}
 .case-list .it{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:9px 2px}
 .case-list .it .t{font-weight:600}
 .case-list .it .s{font-size:12px;color:var(--muted)}
+.case-list .acts{display:flex;gap:6px;flex-shrink:0}
+.case-list .closed-tg{width:100%;margin-top:12px}
 .pill{display:inline-block;background:var(--soft);color:var(--orange);font-size:12px;border-radius:999px;padding:1px 8px;margin-left:4px}
 .prob{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}
 .prob .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
@@ -549,7 +551,7 @@ details.rec[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px
 </section>
 
 </main>
-<footer>A 個管工作台 試用版 v1.6.0（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<footer>A 個管工作台 試用版 v1.6.1（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
 <div class="bottombar no-print"><div class="info" id="bbInfo">未選個案</div><button class="btn" id="btnBottomWord">匯出 Word</button></div>
 <div class="toast" id="toast"></div>
 <div id="imgView"><img alt="截圖"></div>
@@ -892,14 +894,24 @@ async function saveWork(){if(!cur)return;cur.work=JSON.parse(JSON.stringify(W));
 /* =========================================================
    六、個案
    ========================================================= */
+let closedOpen=false;
+const dtShort=iso=>{const d=new Date(iso);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`};
 async function renderCases(){
   const all=(await dbAll('cases')).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
   const q=$('caseSearch').value.trim();
   const list=all.filter(c=>!q||(c.code+' '+(c.name||'')).includes(q));
-  $('caseList').innerHTML=list.length?list.map(c=>`<div class="it"><div><div class="t">${esc(c.code)}${c.name?'・'+esc(c.name):''}<span class="pill">CMS ${esc(c.work?.profile?.cms||'')}</span>${c.closed?'<span class="pill">已結案</span>':''}</div><div class="s">最後更新 ${esc((c.updatedAt||'').slice(0,10))}・訪視 ${(c.visits||[]).length} 次</div></div><button class="btn sm ${cur&&cur.id===c.id?'':'sec'}" data-open="${esc(c.id)}">${cur&&cur.id===c.id?'使用中':'開啟'}</button></div>`).join(''):'<div class="muted" style="padding:10px 0">還沒有個案。按「新增個案」開始，或直接試算。</div>';
+  const row=c=>`<div class="it"><div><div class="t">${esc(c.code)}${c.name?'・'+esc(c.name):''}<span class="pill">CMS ${esc(c.work?.profile?.cms||'')}</span></div><div class="s">最後更新 ${esc((c.updatedAt||'').slice(0,10))}・訪視 ${(c.visits||[]).length} 次${c.closed?`<br>結案日 ${esc(c.closedAt||'未填')}${c.closedMarkedAt?'・'+esc(dtShort(c.closedMarkedAt))+' 按了結案':''}`:''}</div></div><div class="acts">${c.closed?`<button class="btn sm ghost" data-reopen="${esc(c.id)}">移回</button>`:''}<button class="btn sm ${cur&&cur.id===c.id?'':'sec'}" data-open="${esc(c.id)}">${cur&&cur.id===c.id?'使用中':'開啟'}</button></div></div>`;
+  const act=list.filter(c=>!c.closed),cl=list.filter(c=>c.closed),open=closedOpen||(!!q&&cl.length>0);
+  let h=act.length?act.map(row).join(''):(cl.length?'<div class="muted" style="padding:10px 0">'+(q?'服務中的個案沒有符合的。':'個案都收到下面的「已結案」了。')+'</div>':'<div class="muted" style="padding:10px 0">'+(q?'找不到符合的個案。':'還沒有個案。按「新增個案」開始，或直接試算。')+'</div>');
+  if(cl.length)h+=`<button class="btn ghost closed-tg" id="btnClosedToggle">已結案 ${cl.length} 位（點一下${open?'收起':'展開'}）</button>`+(open?`<div class="muted" style="margin:6px 0">按「標記為已結案」的個案會收到這裡。資料都還在這台裝置，點「開啟」照常可以看、可以改、可以匯出；重新開案按「移回」就回到上面的清單。</div>`+cl.map(row).join(''):'');
+  $('caseList').innerHTML=h;
 }
 $('caseSearch').addEventListener('input',renderCases);
-$('caseList').addEventListener('click',async e=>{const b=e.target.closest('[data-open]');if(!b)return;await openCase(b.dataset.open)});
+$('caseList').addEventListener('click',async e=>{
+  if(e.target.closest('#btnClosedToggle')){closedOpen=!closedOpen;renderCases();return}
+  const rb=e.target.closest('[data-reopen]');
+  if(rb){const id=rb.dataset.reopen;if(cur&&cur.id===id){cur.closed=false;cur.closedAt='';cur.closedMarkedAt='';await saveWork();renderClose();chip()}else{const c=await dbGet('cases',id);if(!c)return;c.closed=false;c.closedAt='';c.closedMarkedAt='';await dbPut('cases',c)}renderCases();toast('已移回服務中的清單');return}
+  const b=e.target.closest('[data-open]');if(!b)return;await openCase(b.dataset.open)});
 async function openCase(id){
   if(cur)await saveWork();
   cur=await dbGet('cases',id); if(!cur)return;
@@ -1721,9 +1733,9 @@ $('btnSummaryDraft').onclick=async()=>{if(W.close.summary&&!await ask('覆蓋目
 $('btnStory').onclick=async()=>{if(W.close.storyEdited&&!await ask('重新產生會覆蓋你改過的文字總結，確定嗎？'))return;W.close.storyEdited=false;W.close.story='';renderChange();touch();toast('已重新產生草稿')};
 $('btnCloseCase').onclick=async()=>{
   if(!cur){toast('請先建檔個案');return}
-  if(cur.closed){if(!await ask(`把 ${cur.code} 改回服務中？`))return;cur.closed=false;cur.closedAt=''}
-  else{if(!W.close.date||!W.close.reason){toast('請先填結案日期和結案原因');return}if(!await ask(`把 ${cur.code} 標記為已結案？資料會保留，可以隨時取消。`))return;cur.closed=true;cur.closedAt=W.close.date}
-  await saveWork();renderClose();renderCases();chip();toast(cur.closed?'已標記為已結案':'已改回服務中');
+  if(cur.closed){if(!await ask(`把 ${cur.code} 改回服務中？`))return;cur.closed=false;cur.closedAt='';cur.closedMarkedAt=''}
+  else{if(!W.close.date||!W.close.reason){toast('請先填結案日期和結案原因');return}if(!await ask(`把 ${cur.code} 標記為已結案？資料會保留，可以隨時取消。`))return;cur.closed=true;cur.closedAt=W.close.date;cur.closedMarkedAt=new Date().toISOString()}
+  await saveWork();renderClose();renderCases();chip();toast(cur.closed?'已標記為已結案，個案清單會收到「已結案」區':'已改回服務中');
 };
 $('btnWordClose').onclick=()=>exportWord('cur','close');
 $('btnPdfClose').onclick=()=>exportPdf('cur','close');
