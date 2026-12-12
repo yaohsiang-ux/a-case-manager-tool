@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#D65A31">
+<title>A 個管工作台（試用版）</title>
+<meta name="claude:search" content="給長照 A 單位個案管理師用的工作台：勾選日常活動與現況，帶出照顧問題與短中長期目標，試算照顧服務額度與自付費用，並組成照顧計畫草稿。資料存在使用者自己的瀏覽器，可匯出備份。暖橘色的手機友善表單介面，類似照顧計畫產製工具或長照費用計算機。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --orange:#D65A31; --amber:#E6AF2E; --brown:#4B3621;
+  --bg:#FFF8F2; --card:#FFFFFF; --line:#EADFD3; --muted:#7A6A5C; --soft:#FBEFE6;
+  --ok:#2E7D4F; --warn:#B7791F; --bad:#B23A2E;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Inter","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--brown);font-size:16px;line-height:1.55}
+header{position:sticky;top:0;z-index:10;background:var(--orange);color:#fff;padding:10px 14px calc(0px);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.5px}
+header .case-chip{font-size:13px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:transparent;border:0;color:#fff;opacity:.8;padding:8px 12px;font-size:15px;border-bottom:3px solid transparent;cursor:pointer;font-family:inherit}
+nav button.on{opacity:1;border-bottom-color:var(--amber);font-weight:700}
+main{max-width:980px;margin:0 auto;padding:14px 12px 90px}
+section.page{display:none}
+section.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 10px;color:var(--brown)}
+.card h3{font-size:15px;margin:14px 0 8px;color:var(--orange)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 180px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;color:var(--brown);background:#fff}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--amber);border-color:var(--amber)}
+button.btn{background:var(--orange);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button.btn.sec{background:#fff;color:var(--orange);border:1px solid var(--orange)}
+button.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button.btn.danger{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+button.btn.sm{padding:5px 10px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.muted{color:var(--muted);font-size:13px}
+.note{background:var(--soft);border-left:4px solid var(--amber);padding:8px 10px;border-radius:8px;font-size:13px;margin:8px 0}
+.warn{background:#FFF4E0;border-left:4px solid var(--warn);padding:8px 10px;border-radius:8px;font-size:13px;margin:8px 0}
+.bad{background:#FCEAEA;border-left:4px solid var(--bad);padding:8px 10px;border-radius:8px;font-size:13px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.grid-adl{display:grid;grid-template-columns:1fr;gap:6px}
+.adl-item{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}
+.adl-item span{flex:1}
+.adl-item select{width:auto;min-width:130px;padding:6px 8px;font-size:15px}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chk label{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:14px;cursor:pointer;user-select:none}
+.chk input{accent-color:var(--orange)}
+.chk label.on{background:var(--soft);border-color:var(--orange)}
+.svc{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}
+.svc .nm{font-size:14px}
+.svc .nm b{color:var(--orange);margin-right:6px}
+.svc .nm small{color:var(--muted)}
+.svc input{width:84px;text-align:right;padding:6px 8px}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.sum{background:var(--soft);border-radius:12px;padding:10px}
+.sum .k{font-size:12px;color:var(--muted)}
+.sum .v{font-size:20px;font-weight:700}
+.sum.hi{background:var(--orange);color:#fff}
+.sum.hi .k{color:#FFE9DC}
+.bar{height:10px;background:#F1E6DA;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--amber)}
+.bar>i.over{background:var(--bad)}
+details.grp{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff}
+details.grp>summary{padding:10px 12px;cursor:pointer;font-weight:600;list-style:none}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::after{content:"＋";float:right;color:var(--orange)}
+details.grp[open]>summary::after{content:"－"}
+details.grp>div{padding:0 12px 10px}
+.case-list .it{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:9px 2px}
+.case-list .it .t{font-weight:600}
+.case-list .it .s{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;background:var(--soft);color:var(--orange);font-size:12px;border-radius:999px;padding:1px 8px;margin-left:4px}
+.prob{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}
+.prob .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.goal-row{margin-top:8px}
+.goal-row .lb{font-size:12px;color:var(--muted)}
+pre.out{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px;line-height:1.7}
+.res{border-bottom:1px solid var(--line);padding:9px 0}
+.res .t{font-weight:700}
+.res .m{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;z-index:99;pointer-events:none}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
+@media (min-width:720px){.grid-adl{grid-template-columns:1fr 1fr;column-gap:24px}}
+@media print{
+  header,nav,.btns,.no-print,footer{display:none!important}
+  body{background:#fff}
+  section.page{display:none!important}
+  section.page.print-on{display:block!important}
+  .card{border:0;padding:0}
+  pre.out{border:0;padding:0;font-size:12pt}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>A 個管工作台 <span style="font-weight:400;font-size:12px;opacity:.85">試用版</span></h1>
+    <div class="case-chip" id="caseChip">未選個案</div>
+  </div>
+  <nav id="nav">
+    <button data-p="cases" class="on">個案</button>
+    <button data-p="assess">現況評估</button>
+    <button data-p="goals">照顧目標</button>
+    <button data-p="calc">費用試算</button>
+    <button data-p="plan">照顧計畫</button>
+    <button data-p="res">社會資源</button>
+    <button data-p="setting">備份與說明</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 個案 ============ -->
+<section class="page on" id="p-cases">
+  <div class="card">
+    <h2>個案清單</h2>
+    <div class="note">資料只存在這台裝置的瀏覽器裡，不會上傳任何伺服器。建議用代號（例如 A-1203）記錄，不必填身分證字號或完整地址。</div>
+    <div class="row">
+      <div><input type="text" id="caseSearch" placeholder="搜尋代號或稱呼"></div>
+    </div>
+    <div class="btns"><button class="btn" id="btnNewCase">＋ 新增個案</button><button class="btn ghost" id="btnScratch">不建檔，直接試算</button></div>
+    <div class="case-list" id="caseList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card" id="caseEdit" style="display:none">
+    <h2>個案基本設定</h2>
+    <div class="row">
+      <div><label class="f">個案代號（必填）</label><input type="text" id="cCode" placeholder="例如 A-1203"></div>
+      <div><label class="f">稱呼（選填，可留空）</label><input type="text" id="cName" placeholder="例如 王奶奶"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label class="f">長照需要等級（CMS）</label>
+        <select id="cCms"><option value="2">第 2 級</option><option value="3">第 3 級</option><option value="4">第 4 級</option><option value="5">第 5 級</option><option value="6">第 6 級</option><option value="7">第 7 級</option><option value="8">第 8 級</option></select></div>
+      <div><label class="f">部分負擔身分</label>
+        <select id="cCat">
+          <option value="3">第三類（一般戶）</option>
+          <option value="2">第二類（中低收入老人津貼 1.5–2.5 倍、身障生活補助）</option>
+          <option value="1">第一類（列冊低收入戶、中低收入戶等）</option>
+        </select></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label class="f">交通接送分區（依縣市）</label>
+        <select id="cZone"><option value="1">第一區（臺北市、新竹市、嘉義市、基隆市）</option><option value="2">第二區</option><option value="3">第三區</option><option value="4">第四區（偏遠地區）</option></select></div>
+      <div><label class="f">服務價格</label>
+        <select id="cRemote"><option value="0">一般地區價格</option><option value="1">原住民族地區或離島價格</option></select></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label class="f">是否聘僱外籍家庭看護工（或其他不得重複領取照顧補助者）</label>
+        <select id="cForeign"><option value="0">否</option><option value="1">是（照顧及專業服務額度只給 30%）</option></select></div>
+      <div><label class="f">首次評估日期</label><input type="date" id="cDate"></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="btnSaveCase">儲存</button>
+      <button class="btn sec" id="btnVisit">記一次訪視（保存目前狀態）</button>
+      <button class="btn danger" id="btnDelCase">刪除此個案</button>
+    </div>
+    <h3>訪視紀錄</h3>
+    <div class="muted">每次訪視會保存當下的評估、目標與服務；之後可查閱，或載入沿用再修改。</div>
+    <div id="visitList"></div>
+  </div>
+</section>
+
+<!-- ============ 現況評估 ============ -->
+<section class="page" id="p-assess">
+  <div class="card">
+    <h2>日常生活活動（ADL）</h2>
+    <div class="grid-adl" id="adlBox"></div>
+  </div>
+  <div class="card">
+    <h2>工具性日常生活活動（IADL）</h2>
+    <div class="grid-adl" id="iadlBox"></div>
+  </div>
+  <div class="card">
+    <h2>其他現況（勾選有的項目）</h2>
+    <div id="flagBox"></div>
+  </div>
+  <div class="card">
+    <h2>補充說明</h2>
+    <div class="row">
+      <div><label class="f">居住與照顧安排</label><textarea id="nLiving" placeholder="例如：與兒子同住，白天獨自在家；住 4 樓無電梯"></textarea></div>
+      <div><label class="f">主要疾病與健康狀況</label><textarea id="nHealth" placeholder="例如：中風右側偏癱、高血壓"></textarea></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label class="f">個案與家屬期待</label><textarea id="nWish" placeholder="例如：希望能自己走到客廳、減輕女兒負擔"></textarea></div>
+      <div><label class="f">其他</label><textarea id="nOther"></textarea></div>
+    </div>
+    <div class="btns"><button class="btn" data-go="goals">下一步：照顧目標 →</button></div>
+  </div>
+</section>
+
+<!-- ============ 照顧目標 ============ -->
+<section class="page" id="p-goals">
+  <div class="card">
+    <h2>照顧問題與目標</h2>
+    <div class="note">系統依現況評估自動帶出可能的照顧問題。勾選要列入計畫的問題，再按「帶入建議目標」，文字都可以直接修改。</div>
+    <div class="chk" id="probPick"></div>
+    <div class="btns"><button class="btn sec" id="btnFillGoals">帶入建議目標（只補空白欄位）</button><button class="btn ghost" id="btnResetGoals">清除並重新帶入</button></div>
+    <div id="goalBox"></div>
+  </div>
+  <div class="card">
+    <h2>整體目標</h2>
+    <div class="row">
+      <div><label class="f">短期目標（約 1–3 個月）</label><textarea id="gShort"></textarea></div>
+      <div><label class="f">中期目標（約 3–6 個月）</label><textarea id="gMid"></textarea></div>
+      <div><label class="f">長期目標（約 6–12 個月）</label><textarea id="gLong"></textarea></div>
+    </div>
+    <div class="btns"><button class="btn sec" id="btnMergeGoals">由上方各問題目標彙整</button><button class="btn" id="btnApplySvc">把建議服務帶入費用試算</button><button class="btn" data-go="calc">下一步：費用試算 →</button></div>
+  </div>
+</section>
+
+<!-- ============ 費用試算 ============ -->
+<section class="page" id="p-calc">
+  <div class="card">
+    <h2>試算條件</h2>
+    <div class="row">
+      <div><label class="f">CMS 等級</label><select id="kCms"><option value="2">第 2 級</option><option value="3">第 3 級</option><option value="4">第 4 級</option><option value="5">第 5 級</option><option value="6">第 6 級</option><option value="7">第 7 級</option><option value="8">第 8 級</option></select></div>
+      <div><label class="f">部分負擔身分</label><select id="kCat"><option value="3">第三類（一般戶）</option><option value="2">第二類</option><option value="1">第一類（低收、中低收）</option></select></div>
+      <div><label class="f">交通分區</label><select id="kZone"><option value="1">第一區</option><option value="2">第二區</option><option value="3">第三區</option><option value="4">第四區</option></select></div>
+      <div><label class="f">價格</label><select id="kRemote"><option value="0">一般地區</option><option value="1">原民區或離島</option></select></div>
+      <div><label class="f">外籍看護家庭</label><select id="kForeign"><option value="0">否</option><option value="1">是</option></select></div>
+    </div>
+    <div class="muted" style="margin-top:6px">選了個案時，這裡會帶入個案設定；在這裡修改也會一起存回個案。</div>
+  </div>
+
+  <div class="card">
+    <h2>每月結果（照顧及專業服務）</h2>
+    <div class="sum-grid" id="sumCare"></div>
+    <div class="bar"><i id="barCare"></i></div>
+    <div id="careWarn"></div>
+  </div>
+
+  <div class="card">
+    <h2>照顧及專業服務（每月次數）</h2>
+    <div class="btns no-print" style="margin-top:0"><button class="btn ghost sm" id="btnOnlyUsed">只顯示已填項目</button><button class="btn ghost sm" id="btnClearSvc">全部歸零</button></div>
+    <div id="svcBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>交通接送（每月）</h2>
+    <div class="row">
+      <div><label class="f">每月趟數（DA01，往返醫療院所，一趟算一次）</label><input type="number" id="tTrips" min="0" step="1" value="0"></div>
+      <div><label class="f">每趟價格（依縣市公告，請自行填入）</label><input type="number" id="tPrice" min="0" step="1" placeholder="例如 240"></div>
+    </div>
+    <div class="sum-grid" id="sumTrans" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>喘息服務（每年）</h2>
+    <div id="respBox"></div>
+    <div class="sum-grid" id="sumResp" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>輔具及居家無障礙（每 3 年）</h2>
+    <div class="row">
+      <div><label class="f">組別（兩組擇一申請）</label><select id="eGroup"><option value="1">第一組（每 3 年 40,000 元）</option><option value="2">第二組（每 3 年 60,000 元，含智慧科技租賃輔具）</option></select></div>
+      <div><label class="f">輔具購置或租賃預估（元）</label><input type="number" id="eAmt" min="0" step="100" value="0"></div>
+      <div><label class="f">居家無障礙改善預估（元）</label><input type="number" id="eFa" min="0" step="100" value="0"></div>
+      <div><label class="f">這 3 年內已使用（元）</label><input type="number" id="eUsed" min="0" step="100" value="0"></div>
+    </div>
+    <div class="sum-grid" id="sumEF" style="margin-top:10px"></div>
+    <div id="efNote"></div>
+    <div class="muted">第二組可用項目：馬桶增高器、便盆椅或沐浴椅（EA01）、拐杖（EB01、EB02）、助行器（EB03）、居家無障礙修繕 FA08–FA44，以及智慧科技租賃輔具 EI01–EI05（移位、移動、沐浴排泄、居家照顧床、安全看視）。租賃以月計，價格由特約單位訂定報地方主管機關備查。各品項個別上限依附表四，本試算只估總額度內的自付。</div>
+  </div>
+
+  <div class="card">
+    <h2>給家屬看的說明</h2>
+    <pre class="out" id="familyText"></pre>
+    <div class="btns"><button class="btn sec" id="btnCopyFamily">複製文字</button><button class="btn" data-go="plan">下一步：產生照顧計畫 →</button></div>
+  </div>
+</section>
+
+<!-- ============ 照顧計畫 ============ -->
+<section class="page" id="p-plan">
+  <div class="card">
+    <h2>照顧計畫（草稿）</h2>
+    <div class="note">依現況評估、照顧目標、費用試算自動組成。按「重新產生」會覆蓋下方文字；產生後可直接修改，修改的內容會存在個案裡。</div>
+    <div class="row">
+      <div><label class="f">轉介或連結的資源（選填，會列入計畫）</label><textarea id="pRefer" placeholder="例如：轉介西區輔具中心評估輪椅；提供家庭照顧者關懷專線"></textarea></div>
+      <div><label class="f">計畫備註</label><textarea id="pMemo" placeholder="例如：每 3 個月複評；家屬同意先試用 1 個月"></textarea></div>
+    </div>
+    <div class="btns"><button class="btn" id="btnGenPlan">重新產生計畫</button><button class="btn sec" id="btnCopyPlan">複製全文</button><button class="btn ghost" id="btnPrintPlan">列印 / 存 PDF</button></div>
+  </div>
+  <div class="card">
+    <textarea id="planText" style="min-height:520px;font-size:15px;line-height:1.7"></textarea>
+  </div>
+</section>
+
+<!-- ============ 社會資源 ============ -->
+<section class="page" id="p-res">
+  <div class="card">
+    <h2>社會資源清單</h2>
+    <div class="note">先放了幾個全國性的專線與官方網站，在地資源（A 單位、輔具中心、送餐、據點等）請自己加。清單存在這台裝置上，可隨備份一起移轉。電話與網址請定期確認。</div>
+    <div class="row">
+      <div><input type="text" id="resSearch" placeholder="搜尋名稱、類別、地區、關鍵字"></div>
+      <div><select id="resCat"><option value="">全部類別</option></select></div>
+    </div>
+    <div class="btns"><button class="btn" id="btnNewRes">＋ 新增資源</button></div>
+    <div id="resList" style="margin-top:6px"></div>
+  </div>
+  <div class="card" id="resEdit" style="display:none">
+    <h2>編輯資源</h2>
+    <div class="row">
+      <div><label class="f">名稱</label><input type="text" id="rName"></div>
+      <div><label class="f">類別</label><input type="text" id="rCat" list="resCats" placeholder="例如 輔具、送餐、照顧者支持"></div>
+      <datalist id="resCats"></datalist>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label class="f">地區</label><input type="text" id="rArea" placeholder="例如 全國、臺北市中山區"></div>
+      <div><label class="f">電話</label><input type="text" id="rTel"></div>
+      <div><label class="f">網址</label><input type="text" id="rUrl" placeholder="https://"></div>
+    </div>
+    <div style="margin-top:8px"><label class="f">服務內容與適用對象</label><textarea id="rDesc"></textarea></div>
+    <div class="btns"><button class="btn" id="btnSaveRes">儲存</button><button class="btn ghost" id="btnCancelRes">取消</button><button class="btn danger" id="btnDelRes">刪除</button></div>
+  </div>
+</section>
+
+<!-- ============ 設定 ============ -->
+<section class="page" id="p-setting">
+  <div class="card">
+    <h2>備份與移轉</h2>
+    <div class="note">換手機、換電腦或清除瀏覽器資料前，請先匯出備份。備份檔含個案資料，建議設定密碼；密碼忘記就無法還原。</div>
+    <div class="row">
+      <div><label class="f">備份密碼（選填，建議設定）</label><input type="password" id="bkPass" autocomplete="new-password"></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="btnExport">匯出全部資料</button>
+      <label class="btn sec" style="display:inline-block">匯入備份檔<input type="file" id="fileImport" accept=".json,application/json" style="display:none"></label>
+      <button class="btn ghost" id="btnCopyBackup">複製備份內容</button>
+    </div>
+    <div class="muted" style="margin-top:6px">如果下載被擋，可以按「複製備份內容」，貼到記事本存成檔案，或直接貼到另一台裝置下方的欄位匯入。</div>
+    <div style="margin-top:8px"><label class="f">貼上備份內容匯入</label><textarea id="pasteBox" rows="3" placeholder="把複製的備份內容貼在這裡"></textarea><div class="btns"><button class="btn sec" id="btnPasteImport">從貼上的內容匯入</button></div></div>
+    <div class="row" style="margin-top:8px">
+      <div><label class="f">匯入方式</label><select id="impMode"><option value="merge">合併（同代號以較新的為準）</option><option value="replace">全部取代現有資料</option></select></div>
+    </div>
+    <div id="storageInfo" class="muted" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>費用規則版本與出處</h2>
+    <div id="ruleInfo"></div>
+  </div>
+
+  <div class="card">
+    <h2>安裝到手機或電腦</h2>
+    <div class="muted">
+      用網址開啟後：iPhone 用 Safari 的「分享 → 加入主畫面」；Android 或電腦版 Chrome、Edge 選單裡選「安裝應用程式」。安裝後沒網路也能開。<br>
+      直接點開檔案（file://）也能用，但無法離線安裝，而且部分瀏覽器（如 iPhone Safari）可能不保存資料，正式使用請放在網址上開。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>清除資料</h2>
+    <div class="btns"><button class="btn danger" id="btnWipe">刪除這台裝置上的全部資料</button></div>
+  </div>
+</section>
+
+</main>
+<footer>A 個管工作台 試用版 v1.1.0（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<div class="toast" id="toast"></div>
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(40,25,15,.45);z-index:100;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+    <div id="mTitle" style="font-weight:700;margin-bottom:10px;white-space:pre-wrap"></div>
+    <div id="mBody"></div>
+    <div class="btns" style="justify-content:flex-end"><button class="btn ghost" id="mNo">取消</button><button class="btn" id="mYes">確定</button></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   一、費用規則（依官方法規，請勿任意修改數字）
+   ========================================================= */
+const RULE = {
+  name: '長期照顧服務申請及給付辦法（衛生福利部 114 年 6 月 19 日衛部顧字第 1141961114 號令修正）',
+  tables: '附表二（給付額度）、附表三（交通分區）、附表四（照顧組合與價格）、附表四之一（智慧科技租賃輔具）、附表五（部分負擔比率）',
+  effective: '本工具採 115 年 7 月 1 日起全部條文施行後的版本（此次修正分三階段：114/9/1、115/1/1、115/7/1，115/7/1 為最後施行日）。114 年 10 月 3 日衛部顧字第 1141962704 號函有勘誤。查至查證日，未見 115/7/1 之後另有修正。',
+  checked: '2026-12-12',
+  quota: {2:10020, 3:15460, 4:18580, 5:24100, 6:28070, 7:32090, 8:36180},   // 照顧及專業服務，每月
+  trans: {1:1680, 2:1840, 3:2000, 4:2400},                                 // 交通接送，每月
+  ef: {1:40000, 2:60000},                                                  // 輔具及居家無障礙，每3年（第二組 115/7/1 施行）
+  efGroup2FaCap: 20000,                                                    // 第二組中居家無障礙改善三年以 2 萬元為限
+  resp: lv => (lv >= 7 ? 48510 : 32340),                                   // 喘息，每年
+  foreignRatio: 0.30,
+  copay: {
+    care: {1:0, 2:0.05, 3:0.16},
+    resp: {1:0, 2:0.05, 3:0.16},
+    ef:   {1:0, 2:0.10, 3:0.30},
+    trans: {1:{1:0,2:0.10,3:0.30}, 2:{1:0,2:0.09,3:0.27}, 3:{1:0,2:0.08,3:0.25}, 4:{1:0,2:0.07,3:0.21}}
+  }
+};
+
+/* 照顧組合：[碼別, 名稱, 單位, 價格, 原民區或離島價格, 群組] */
+const CODES = [
+  ['BA01','基本身體清潔','次',260,310,'BA'],
+  ['BA02','基本日常照顧','每 30 分鐘',195,235,'BA'],
+  ['BA03','測量生命徵象','次',35,40,'BA'],
+  ['BA04','協助進食或管灌餵食','每餐',130,155,'BA'],
+  ['BA05','餐食照顧','次',310,370,'BA'],
+  ['BA07','協助沐浴及洗頭','次',325,385,'BA'],
+  ['BA08','足部照護','次',500,600,'BA'],
+  ['BA09','到宅沐浴車服務－第一型','次',2200,2640,'BA'],
+  ['BA09a','到宅沐浴車服務－第二型','次',2500,3000,'BA'],
+  ['BA10','翻身拍背','次',155,190,'BA'],
+  ['BA11','肢體關節活動','次',195,235,'BA'],
+  ['BA12','協助上（下）樓梯','次',130,155,'BA'],
+  ['BA13','陪同外出','每 30 分鐘',195,235,'BA'],
+  ['BA14','陪同就醫','次',685,825,'BA'],
+  ['BA15','家務協助','每 30 分鐘',195,235,'BA'],
+  ['BA16','代購或代領或代送服務','次',130,155,'BA'],
+  ['BA17a','人工氣道管內（非氣管內管）分泌物抽吸','次',75,90,'BA'],
+  ['BA17b','口腔內（懸壅垂之前）分泌物抽吸','次',65,80,'BA'],
+  ['BA17c','尿管及鼻胃管之清潔與固定','次',50,60,'BA'],
+  ['BA17d1','血糖機驗血糖','次',50,60,'BA'],
+  ['BA17d2','甘油球通便','次',50,60,'BA'],
+  ['BA17e','依指示置入藥盒','次',50,60,'BA'],
+  ['BA18','安全看視','每 30 分鐘',200,240,'BA'],
+  ['BA20','陪伴服務','每 30 分鐘',175,210,'BA'],
+  ['BA22','巡視服務','次',130,160,'BA'],
+  ['BA23','協助洗頭','次',200,240,'BA'],
+  ['BA24','協助排泄','次',220,265,'BA'],
+  ['BB01','日間照顧（全日）－第一型','日',675,810,'BB',2],['BB02','日間照顧（半日）－第一型','半日',340,405,'BB',2],
+  ['BB03','日間照顧（全日）－第二型','日',840,1005,'BB',3],['BB04','日間照顧（半日）－第二型','半日',420,505,'BB',3],
+  ['BB05','日間照顧（全日）－第三型','日',920,1105,'BB',4],['BB06','日間照顧（半日）－第三型','半日',460,555,'BB',4],
+  ['BB07','日間照顧（全日）－第四型','日',1045,1255,'BB',5],['BB08','日間照顧（半日）－第四型','半日',525,630,'BB',5],
+  ['BB09','日間照顧（全日）－第五型','日',1130,1355,'BB',6],['BB10','日間照顧（半日）－第五型','半日',565,680,'BB',6],
+  ['BB11','日間照顧（全日）－第六型','日',1210,1450,'BB',7],['BB12','日間照顧（半日）－第六型','半日',605,725,'BB',7],
+  ['BB13','日間照顧（全日）－第七型','日',1285,1540,'BB',8],['BB14','日間照顧（半日）－第七型','半日',645,770,'BB',8],
+  ['BC01','家庭托顧（全日）－第一型','日',625,750,'BC',2],['BC02','家庭托顧（半日）－第一型','半日',315,375,'BC',2],
+  ['BC03','家庭托顧（全日）－第二型','日',760,915,'BC',3],['BC04','家庭托顧（半日）－第二型','半日',380,460,'BC',3],
+  ['BC05','家庭托顧（全日）－第三型','日',785,945,'BC',4],['BC06','家庭托顧（半日）－第三型','半日',395,475,'BC',4],
+  ['BC07','家庭托顧（全日）－第四型','日',880,1055,'BC',5],['BC08','家庭托顧（半日）－第四型','半日',440,530,'BC',5],
+  ['BC09','家庭托顧（全日）－第五型','日',960,1155,'BC',6],['BC10','家庭托顧（半日）－第五型','半日',480,580,'BC',6],
+  ['BC11','家庭托顧（全日）－第六型','日',980,1180,'BC',7],['BC12','家庭托顧（半日）－第六型','半日',490,590,'BC',7],
+  ['BC13','家庭托顧（全日）－第七型','日',1040,1250,'BC',8],['BC14','家庭托顧（半日）－第七型','半日',520,625,'BC',8],
+  ['BD01','社區式協助沐浴','次',200,240,'BD'],
+  ['BD02','社區式晚餐','次',150,180,'BD'],
+  ['BD03','社區式服務交通接送','趟',115,140,'BD'],
+  ['CA07','IADLs 復能、ADLs 復能照護','組（3 次含評估）',4500,5400,'C'],
+  ['CA08','個別化服務計畫（ISP）擬定與執行','組（4 次含評估及擬定）',6000,7200,'C'],
+  ['CB01a','營養照護','組（3 次含評估）',4500,5400,'C'],
+  ['CB02','進食與吞嚥照護','組（6 次含評估）',9000,10800,'C'],
+  ['CB03','困擾行為照護','組（3 次含評估）',4500,5400,'C'],
+  ['CB04','臥床或長期活動受限照護','組（6 次含評估）',9000,10800,'C'],
+  ['CC01','居家環境安全或無障礙空間規劃','組（2 次含評估）',2000,2400,'C'],
+  ['CD02','居家護理指導與諮詢','組（3 次＋1 次評值）',6000,7200,'C'],
+];
+const RESP_CODES = [
+  ['GA03','日間照顧中心喘息－全日（含交通）','日',1250,1500],
+  ['GA04','日間照顧中心喘息－半日（含交通）','半日',625,750],
+  ['GA05','機構住宿式喘息（含交通）','日',2310,2775],
+  ['GA06','小規模多機能夜間喘息（含交通）','次',2000,2400],
+  ['GA07','巷弄長照站喘息','小時',170,205],
+  ['GA09','居家喘息（2 小時為一單位，單日上限 10 小時）','2 小時',770,925],
+];
+const GROUP_NAME = {BA:'居家照顧（BA）', BB:'日間照顧（BB，依等級帶出型別）', BC:'家庭托顧（BC，依等級帶出型別）', BD:'社區式服務（BD）', C:'專業服務（CA、CB、CC、CD）'};
+const codeMap = {}; CODES.forEach(c => codeMap[c[0]] = c); RESP_CODES.forEach(c => codeMap[c[0]] = c);
+
+/* =========================================================
+   二、評估項目與照顧問題知識庫
+   ========================================================= */
+const ADL = [['eat','進食'],['transfer','移位（床椅間）'],['groom','個人衛生（洗臉刷牙）'],['toilet','如廁'],['bath','洗澡'],['walk','平地走動'],['stairs','上下樓梯'],['dress','穿脫衣物'],['bowel','大便控制'],['bladder','小便控制']];
+const ADL_LV = [['','未評'],['0','可獨立'],['1','需部分協助'],['2','完全依賴']];
+const IADL = [['phone','使用電話'],['shop','購物'],['cook','備餐'],['house','家務'],['laundry','洗衣'],['transport','外出交通'],['med','服藥'],['money','處理財務']];
+const IADL_LV = [['','未評'],['0','可獨立'],['1','需協助'],['2','無法執行']];
+const FLAGS = {
+  '認知與行為':[['memory','記憶力明顯減退'],['orient','定向感差'],['dementia','有失智症診斷'],['wander','遊走或迷路'],['aggress','妨礙或攻擊行為'],['sleep','日夜顛倒或睡眠困擾'],['refuse','拒絕照顧'],['mood','情緒低落或退縮']],
+  '健康與管路':[['ngt','鼻胃管'],['foley','導尿管'],['trach','氣切或需抽痰'],['wound','壓傷或傷口'],['fall','半年內跌倒'],['polypharm','多重用藥或常忘記服藥'],['dm','需監測血糖'],['constip','便秘需協助']],
+  '營養與吞嚥':[['wtloss','近期體重減輕'],['choke','吞嚥時嗆咳'],['chew','咀嚼困難'],['appetite','食慾差或進食量少'],['diet','需特殊飲食質地']],
+  '居家環境':[['noelev','住樓層無電梯'],['norail','浴廁無扶手'],['floor','地面濕滑或有高低差'],['light','照明不足'],['bedissue','床的高度不合適或需照顧床']],
+  '照顧者與支持':[['cgburden','主要照顧者負荷高'],['cgold','照顧者年長或健康不佳'],['alone','獨居'],['nocg','白天無人照顧'],['fw','聘有外籍看護'],['isolate','社會參與減少'],['econ','經濟困難']],
+};
+// 照顧問題：觸發條件、建議目標、建議服務、可連結資源
+const PROBLEMS = {
+  selfcare:{name:'自我照顧能力下降',
+    when:s=>countAdl(s,['eat','groom','toilet','bath','dress'],1)>=2,
+    short:'個案在照顧服務員協助下，每週完成沐浴及個人衛生至少 3 次，維持身體清潔。',
+    mid:'透過復能訓練，個案可自行完成洗臉刷牙及上衣穿脫，減少一項需協助的日常活動。',
+    long:'維持現有自我照顧能力，不再退化，並持續減輕家屬照顧負擔。',
+    svc:{BA07:8,BA02:8,CA07:1}, res:''},
+  mobility:{name:'移位及行走能力受限',
+    when:s=>countAdl(s,['transfer','walk','stairs'],1)>=1,
+    short:'個案在協助下可安全完成床椅間移位，每日至少 2 次，期間無跌倒。',
+    mid:'個案使用合適輔具，可於室內平地行走約 10 公尺。',
+    long:'維持或提升活動能力，可在家人陪同下外出活動。',
+    svc:{CA07:1,BA11:8}, res:'輔具資源中心（助行器、輪椅評估）'},
+  bedbound:{name:'長期臥床或活動受限',
+    when:s=>s.adl.transfer==='2'&&s.adl.walk==='2',
+    short:'每 2 小時協助翻身擺位，1 個月內無新增壓傷。',
+    mid:'照顧者學會正確翻身、擺位與關節活動，並能獨立執行。',
+    long:'維持皮膚完整與關節活動度，預防攣縮與合併症。',
+    svc:{CB04:1,BA10:20,BA11:12}, res:'輔具資源中心（氣墊床、移位機）'},
+  iadl:{name:'工具性日常活動能力下降',
+    when:s=>countIadl(s,1)>=3,
+    short:'每週提供家務及備餐協助，維持居家整潔與規律進食。',
+    mid:'個案在提醒或簡化流程下，可參與 1 項家務或備餐。',
+    long:'建立穩定的生活支持安排，個案可安全居住於家中。',
+    svc:{BA15:8,BA05:4}, res:'在地送餐服務'},
+  swallow:{name:'進食吞嚥困難',
+    when:s=>s.flags.choke||s.flags.chew||s.flags.diet||s.flags.ngt,
+    short:'照顧者學會合適的進食姿勢與食物質地調整，進食時嗆咳次數減少。',
+    mid:'個案用餐時間維持在 30–40 分鐘內，1 個月內無吸入性肺炎。',
+    long:'維持安全的經口進食，體重穩定。',
+    svc:{CB02:1,BA04:30}, res:''},
+  nutrition:{name:'營養不良風險',
+    when:s=>s.flags.wtloss||s.flags.appetite,
+    short:'2 週內完成飲食評估，訂出每日熱量與蛋白質攝取建議。',
+    mid:'3 個月內體重不再下降。',
+    long:'維持理想體重與營養狀態。',
+    svc:{CB01a:1}, res:'在地送餐服務'},
+  fall:{name:'跌倒風險高',
+    when:s=>s.flags.fall||s.flags.floor||s.flags.norail||(s.adl.walk==='1'),
+    short:'1 個月內完成居家環境評估，並改善浴廁及動線的危險因子。',
+    mid:'3 個月內無跌倒事件。',
+    long:'個案與家屬能維持安全的居家環境與活動習慣。',
+    svc:{CC01:1}, res:'輔具資源中心（扶手、止滑、居家無障礙改善）'},
+  env:{name:'居家環境限制活動',
+    when:s=>s.flags.noelev||s.flags.light||s.flags.bedissue,
+    short:'完成居家環境評估並提出改善建議。',
+    mid:'完成必要的無障礙改善或輔具配置。',
+    long:'個案可在家中安全移動，並能依需要外出。',
+    svc:{CC01:1}, res:'輔具及居家無障礙補助'},
+  cognition:{name:'認知功能退化',
+    when:s=>s.flags.memory||s.flags.orient||s.flags.dementia,
+    short:'安排規律作息與認知刺激活動，每週至少 3 次。',
+    mid:'家屬了解與個案溝通及安排生活的技巧。',
+    long:'延緩功能退化，維持在家生活的品質。',
+    svc:{BB:12}, res:'失智共同照護中心、失智社區服務據點'},
+  behavior:{name:'困擾行為影響照顧',
+    when:s=>s.flags.wander||s.flags.aggress||s.flags.sleep||s.flags.refuse,
+    short:'2 週內找出困擾行為的發生時間與誘因，並記錄。',
+    mid:'家屬學會 2 種以上因應方式，困擾行為發生頻率下降。',
+    long:'照顧者能穩定因應，照顧關係維持良好。',
+    svc:{CB03:1,BA18:8}, res:'失智症關懷專線'},
+  skin:{name:'皮膚完整性受損',
+    when:s=>s.flags.wound,
+    short:'傷口每日依指示清潔換藥，並觀察有無感染徵象。',
+    mid:'1 至 2 個月內傷口面積縮小或癒合。',
+    long:'無新增壓傷，照顧者能落實預防措施。',
+    svc:{CD02:1,BA10:20}, res:''},
+  tube:{name:'管路照護需求',
+    when:s=>s.flags.ngt||s.flags.foley||s.flags.trach,
+    short:'照顧者學會管路清潔、固定與異常觀察。',
+    mid:'3 個月內無管路相關感染或非計畫性滑脫。',
+    long:'維持管路照護品質，並視情況評估移除的可能。',
+    svc:{CD02:1,BA17c:30}, res:''},
+  meds:{name:'用藥管理困難',
+    when:s=>s.flags.polypharm||s.adl&&s.iadl.med==='2'||s.flags.dm,
+    short:'建立服藥提醒方式，每週協助分裝藥盒。',
+    mid:'1 個月內按時服藥，無漏服。',
+    long:'個案或家屬可穩定自行管理用藥。',
+    svc:{BA17e:4}, res:'社區藥局用藥諮詢'},
+  continence:{name:'大小便失禁',
+    when:s=>s.adl.bowel==='2'||s.adl.bladder==='2'||s.adl.bowel==='1'||s.adl.bladder==='1',
+    short:'建立定時如廁或更換尿布的時間表，維持會陰部皮膚完整。',
+    mid:'照顧者能正確協助如廁或更換，減少失禁造成的不適。',
+    long:'維持舒適與尊嚴，無失禁相關皮膚問題。',
+    svc:{BA24:20}, res:''},
+  caregiver:{name:'主要照顧者負荷過重',
+    when:s=>s.flags.cgburden||s.flags.cgold||s.flags.nocg,
+    short:'1 個月內安排喘息服務，照顧者每月至少有 1 天休息。',
+    mid:'照顧者了解並使用至少 1 項支持資源。',
+    long:'照顧安排穩定，照顧者身心狀況可持續照顧。',
+    svc:{GA09:24}, res:'家庭照顧者支持服務據點、家庭照顧者關懷專線'},
+  social:{name:'社會參與減少',
+    when:s=>s.flags.isolate||s.flags.alone||s.flags.mood,
+    short:'每週安排至少 1 次外出或與人互動的活動。',
+    mid:'個案固定參與社區據點或日間照顧活動。',
+    long:'建立穩定的人際支持，情緒狀態穩定。',
+    svc:{BA13:4}, res:'社區照顧關懷據點、巷弄長照站'},
+  econ:{name:'經濟困難',
+    when:s=>s.flags.econ,
+    short:'確認福利身分並協助申請可用的補助。',
+    mid:'取得合適的經濟補助或減免。',
+    long:'照顧費用在家庭可負擔範圍內。',
+    svc:{}, res:'1957 福利諮詢專線、區公所社會課'},
+};
+function countAdl(s,keys,min){return keys.filter(k=>Number(s.adl[k]||-1)>=min).length}
+function countIadl(s,min){return IADL.filter(([k])=>Number(s.iadl[k]||-1)>=min).length}
+
+/* 預設社會資源（全國性，請自行補在地資源） */
+const DEFAULT_RES = [
+  {name:'1966 長照服務專線', cat:'長照申請', area:'全國', tel:'1966', url:'https://1966.gov.tw/', desc:'長照服務申請與諮詢，轉接各縣市照顧管理中心。'},
+  {name:'衛福部 1957 福利諮詢專線', cat:'福利補助', area:'全國', tel:'1957', url:'', desc:'社會福利與補助資格查詢。'},
+  {name:'家庭照顧者關懷專線', cat:'照顧者支持', area:'全國', tel:'0800-507-272', url:'', desc:'照顧者諮詢、情緒支持與資源轉介。'},
+  {name:'失智症關懷專線', cat:'失智照護', area:'全國', tel:'0800-474-580', url:'', desc:'失智症照護諮詢與資源轉介。'},
+  {name:'1925 安心專線', cat:'心理支持', area:'全國', tel:'1925', url:'', desc:'24 小時心理諮詢與情緒支持。'},
+  {name:'113 保護專線', cat:'保護服務', area:'全國', tel:'113', url:'', desc:'家庭暴力、老人與身障者保護通報及諮詢。'},
+  {name:'（請填）在地輔具資源中心', cat:'輔具', area:'', tel:'', url:'', desc:'輔具評估、租借、維修與居家無障礙改善諮詢。'},
+  {name:'（請填）在地送餐服務', cat:'營養餐飲', area:'', tel:'', url:'', desc:'失能或獨居長者送餐。'},
+];
+
+/* =========================================================
+   三、IndexedDB 存取
+   ========================================================= */
+const DB_NAME='acm-tool', DB_VER=1; let db;
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=()=>{const d=r.result;['cases','resources','meta'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function tx(store,mode,fn){return new Promise((ok,no)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);let out;Promise.resolve(fn(s)).then(v=>out=v);t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error)})}
+const dbAll=store=>new Promise((ok,no)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
+const dbGet=(store,id)=>new Promise((ok,no)=>{const r=db.transaction(store).objectStore(store).get(id);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const dbPut=(store,obj)=>tx(store,'readwrite',s=>{s.put(obj)});
+const dbDel=(store,id)=>tx(store,'readwrite',s=>{s.delete(id)});
+const dbClear=store=>tx(store,'readwrite',s=>{s.clear()});
+
+/* =========================================================
+   四、狀態
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2000)}
+
+function blankWork(){return{
+  profile:{cms:'4',cat:'3',zone:'1',remote:'0',foreign:'0'},
+  adl:{},iadl:{},flags:{},notes:{living:'',health:'',wish:'',other:''},
+  problems:[],goalsBy:{},goals:{short:'',mid:'',long:''},
+  svc:{},resp:{},trans:{trips:0,price:''},ef:{group:'1',amt:0,fa:0,used:0},
+  plan:{refer:'',memo:'',text:''}
+}}
+let cur = null;           // 目前個案（null 表示未建檔試算）
+let W = blankWork();      // 工作中的資料
+let resources = [];
+let editingRes = null;
+let onlyUsed = false;
+
+/* =========================================================
+   五、畫面切換
+   ========================================================= */
+function go(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));window.scrollTo(0,0);if(p==='goals')renderGoals();if(p==='calc')renderCalc();if(p==='plan'){if(!W.plan.text)genPlan();renderPlan()}if(p==='res')renderRes();if(p==='setting')renderSetting()}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+
+/* 頁內對話框（取代瀏覽器的 confirm/prompt，嵌入網頁時也能用） */
+function askForm(title,fields){return new Promise(done=>{
+  $('mTitle').textContent=title;
+  $('mBody').innerHTML=(fields||[]).map(([k,l,v,multi])=>`<label class="f" style="margin-top:6px">${esc(l)}</label>${multi?`<textarea data-mk="${k}" rows="3">${esc(v||'')}</textarea>`:`<input type="${k==='pass'?'password':'text'}" data-mk="${k}" value="${esc(v||'')}">`}`).join('');
+  const m=$('modal');m.style.display='flex';const first=m.querySelector('[data-mk]');(first||$('mYes')).focus();
+  const end=ok=>{m.style.display='none';$('mYes').onclick=$('mNo').onclick=null;if(!ok)return done(null);const o={};m.querySelectorAll('[data-mk]').forEach(i=>o[i.dataset.mk]=i.value);done(o)};
+  $('mYes').onclick=()=>end(true);$('mNo').onclick=()=>end(false);
+})}
+async function ask(msg){return !!(await askForm(msg,[]))}
+async function askText(msg,def){const r=await askForm(msg,[['v','',def||'']]);return r?r.v:null}
+function chip(){$('caseChip').textContent=cur?(cur.code+(cur.name?'・'+cur.name:'')+'　CMS '+W.profile.cms):'未建檔試算'}
+
+/* 自動存檔（有選個案時） */
+let saveTimer;
+function touch(){if(!cur)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveWork,600)}
+async function saveWork(){if(!cur)return;cur.work=JSON.parse(JSON.stringify(W));cur.updatedAt=new Date().toISOString();await dbPut('cases',cur)}
+
+/* =========================================================
+   六、個案
+   ========================================================= */
+async function renderCases(){
+  const all=(await dbAll('cases')).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+  const q=$('caseSearch').value.trim();
+  const list=all.filter(c=>!q||(c.code+' '+(c.name||'')).includes(q));
+  $('caseList').innerHTML=list.length?list.map(c=>`<div class="it"><div><div class="t">${esc(c.code)}${c.name?'・'+esc(c.name):''}<span class="pill">CMS ${esc(c.work?.profile?.cms||'')}</span></div><div class="s">最後更新 ${esc((c.updatedAt||'').slice(0,10))}・訪視 ${(c.visits||[]).length} 次</div></div><button class="btn sm ${cur&&cur.id===c.id?'':'sec'}" data-open="${esc(c.id)}">${cur&&cur.id===c.id?'使用中':'開啟'}</button></div>`).join(''):'<div class="muted" style="padding:10px 0">還沒有個案。按「新增個案」開始，或直接試算。</div>';
+}
+$('caseSearch').addEventListener('input',renderCases);
+$('caseList').addEventListener('click',async e=>{const b=e.target.closest('[data-open]');if(!b)return;await openCase(b.dataset.open)});
+async function openCase(id){
+  if(cur)await saveWork();
+  cur=await dbGet('cases',id); if(!cur)return;
+  W=Object.assign(blankWork(),JSON.parse(JSON.stringify(cur.work||{})));
+  fillCaseForm(); loadWorkToForms(); chip(); renderCases(); renderVisits(); $('caseEdit').style.display='block';
+  toast('已開啟 '+cur.code);
+}
+function fillCaseForm(){
+  $('cCode').value=cur?cur.code:''; $('cName').value=cur?(cur.name||''):''; $('cDate').value=cur?(cur.firstDate||''):today();
+  $('cCms').value=W.profile.cms;$('cCat').value=W.profile.cat;$('cZone').value=W.profile.zone;$('cRemote').value=W.profile.remote;$('cForeign').value=W.profile.foreign;
+}
+$('btnNewCase').onclick=async()=>{if(cur)await saveWork();cur=null;W=blankWork();fillCaseForm();$('cDate').value=today();loadWorkToForms();chip();renderVisits();$('caseEdit').style.display='block';$('cCode').focus();renderCases()};
+$('btnScratch').onclick=async()=>{if(cur)await saveWork();cur=null;W=blankWork();loadWorkToForms();chip();$('caseEdit').style.display='none';renderCases();go('calc')};
+$('btnSaveCase').onclick=async()=>{
+  const code=$('cCode').value.trim(); if(!code){toast('請填個案代號');return}
+  readProfileFromCase();
+  if(!cur){cur={id:uid(),createdAt:new Date().toISOString(),visits:[]}}
+  cur.code=code; cur.name=$('cName').value.trim(); cur.firstDate=$('cDate').value;
+  await saveWork(); chip(); renderCases(); renderVisits(); toast('已儲存');
+};
+function readProfileFromCase(){W.profile={cms:$('cCms').value,cat:$('cCat').value,zone:$('cZone').value,remote:$('cRemote').value,foreign:$('cForeign').value}}
+['cCms','cCat','cZone','cRemote','cForeign'].forEach(id=>$(id).addEventListener('change',()=>{readProfileFromCase();syncCalcProfile();chip();touch()}));
+$('btnDelCase').onclick=async()=>{if(!cur){$('caseEdit').style.display='none';return}if(!await ask('確定刪除「'+cur.code+'」？此動作無法復原。'))return;await dbDel('cases',cur.id);cur=null;W=blankWork();loadWorkToForms();chip();$('caseEdit').style.display='none';renderCases();toast('已刪除')};
+$('btnVisit').onclick=async()=>{
+  if(!cur){toast('請先儲存個案');return}
+  const r=await askForm('記一次訪視',[['type','類型（例如：初評、複評、電訪、家訪）','家訪'],['note','簡短紀錄（選填）','',true]]); if(!r)return;
+  const type=r.type||'家訪', note=r.note||'';
+  cur.visits=cur.visits||[]; cur.visits.unshift({id:uid(),date:today(),type,note,snap:JSON.parse(JSON.stringify(W))});
+  await saveWork(); renderVisits(); renderCases(); toast('已保存這次訪視');
+};
+function renderVisits(){
+  const v=(cur&&cur.visits)||[];
+  $('visitList').innerHTML=v.length?'<table><tr><th>日期</th><th>類型</th><th>紀錄</th><th></th></tr>'+v.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.note)}</td><td class="n"><button class="btn sm sec" data-load="${esc(x.id)}">載入沿用</button> <button class="btn sm ghost" data-dv="${esc(x.id)}">刪</button></td></tr>`).join('')+'</table>':'<div class="muted" style="padding:6px 0">尚無訪視紀錄。</div>';
+}
+$('visitList').addEventListener('click',async e=>{
+  const l=e.target.closest('[data-load]'),d=e.target.closest('[data-dv]');
+  if(l){const v=cur.visits.find(x=>x.id===l.dataset.load);if(!v)return;if(!await ask('用 '+v.date+' 的內容取代目前的評估、目標與服務？'))return;W=Object.assign(blankWork(),JSON.parse(JSON.stringify(v.snap)));loadWorkToForms();fillCaseForm();await saveWork();chip();toast('已載入，可直接修改')}
+  if(d){if(!await ask('刪除這筆訪視紀錄？'))return;cur.visits=cur.visits.filter(x=>x.id!==d.dataset.dv);await saveWork();renderVisits();renderCases()}
+});
+
+/* =========================================================
+   七、現況評估
+   ========================================================= */
+function selHtml(opts,val){return opts.map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${t}</option>`).join('')}
+function renderAssess(){
+  $('adlBox').innerHTML=ADL.map(([k,t])=>`<div class="adl-item"><span>${t}</span><select data-adl="${k}">${selHtml(ADL_LV,W.adl[k]||'')}</select></div>`).join('');
+  $('iadlBox').innerHTML=IADL.map(([k,t])=>`<div class="adl-item"><span>${t}</span><select data-iadl="${k}">${selHtml(IADL_LV,W.iadl[k]||'')}</select></div>`).join('');
+  $('flagBox').innerHTML=Object.entries(FLAGS).map(([g,items])=>`<h3>${g}</h3><div class="chk">${items.map(([k,t])=>`<label class="${W.flags[k]?'on':''}"><input type="checkbox" data-flag="${k}"${W.flags[k]?' checked':''}>${t}</label>`).join('')}</div>`).join('');
+  $('nLiving').value=W.notes.living;$('nHealth').value=W.notes.health;$('nWish').value=W.notes.wish;$('nOther').value=W.notes.other;
+}
+document.getElementById('p-assess').addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.dataset.adl)W.adl[t.dataset.adl]=t.value;
+  else if(t.dataset.iadl)W.iadl[t.dataset.iadl]=t.value;
+  else if(t.dataset.flag){W.flags[t.dataset.flag]=t.checked;t.parentElement.classList.toggle('on',t.checked); if(t.dataset.flag==='fw'&&t.checked&&W.profile.foreign!=='1'&&await ask('要把「外籍看護家庭」套用到費用試算嗎？（額度改為 30%）')){W.profile.foreign='1';fillCaseForm();syncCalcProfile()}}
+  touch();
+});
+['nLiving','nHealth','nWish','nOther'].forEach(id=>$(id).addEventListener('input',()=>{W.notes={living:$('nLiving').value,health:$('nHealth').value,wish:$('nWish').value,other:$('nOther').value};touch()}));
+
+/* =========================================================
+   八、照顧目標
+   ========================================================= */
+function suggestedProblems(){const s={adl:W.adl,iadl:W.iadl,flags:W.flags};return Object.keys(PROBLEMS).filter(k=>{try{return !!PROBLEMS[k].when(s)}catch(e){return false}})}
+function renderGoals(){
+  const sug=suggestedProblems();
+  // 第一次進來且尚未選：預設勾選建議問題
+  if(!W.problems.length&&sug.length&&!W._probTouched){W.problems=sug.slice()}
+  $('probPick').innerHTML=Object.entries(PROBLEMS).map(([k,p])=>`<label class="${W.problems.includes(k)?'on':''}"><input type="checkbox" data-prob="${k}"${W.problems.includes(k)?' checked':''}>${p.name}${sug.includes(k)?' <span class="pill">建議</span>':''}</label>`).join('');
+  $('goalBox').innerHTML=W.problems.map(k=>{const p=PROBLEMS[k],g=W.goalsBy[k]||{};const svc=Object.entries(p.svc).map(([c,q])=>c==='BB'?'日間照顧':c+(codeMap[c]?' '+codeMap[c][1]:'')).join('、');
+    return `<div class="prob"><div class="hd"><span>${p.name}</span></div>
+    <div class="goal-row"><div class="lb">短期</div><textarea data-g="${k}|short" rows="2">${esc(g.short||'')}</textarea></div>
+    <div class="goal-row"><div class="lb">中期</div><textarea data-g="${k}|mid" rows="2">${esc(g.mid||'')}</textarea></div>
+    <div class="goal-row"><div class="lb">長期</div><textarea data-g="${k}|long" rows="2">${esc(g.long||'')}</textarea></div>
+    <div class="muted" style="margin-top:6px">建議服務：${esc(svc||'無')}${p.res?'<br>可連結資源：'+esc(p.res):''}</div></div>`}).join('')||'<div class="muted" style="padding:8px 0">還沒有勾選照顧問題。可先到「現況評估」填寫，系統會帶出建議。</div>';
+  $('gShort').value=W.goals.short;$('gMid').value=W.goals.mid;$('gLong').value=W.goals.long;
+}
+$('probPick').addEventListener('change',e=>{const k=e.target.dataset.prob;if(!k)return;W._probTouched=true;if(e.target.checked){if(!W.problems.includes(k))W.problems.push(k)}else W.problems=W.problems.filter(x=>x!==k);renderGoals();touch()});
+$('goalBox').addEventListener('input',e=>{const g=e.target.dataset.g;if(!g)return;const[k,t]=g.split('|');W.goalsBy[k]=W.goalsBy[k]||{};W.goalsBy[k][t]=e.target.value;touch()});
+function fillGoals(overwrite){W.problems.forEach(k=>{const p=PROBLEMS[k];W.goalsBy[k]=W.goalsBy[k]||{};['short','mid','long'].forEach(t=>{if(overwrite||!W.goalsBy[k][t])W.goalsBy[k][t]=p[t]})});renderGoals();touch()}
+$('btnFillGoals').onclick=()=>{fillGoals(false);toast('已帶入建議目標')};
+$('btnResetGoals').onclick=async()=>{if(await ask('清除各問題已寫的目標，重新帶入建議？')){fillGoals(true)}};
+$('btnMergeGoals').onclick=()=>{const m=t=>W.problems.map((k,i)=>`${i+1}. ${(W.goalsBy[k]&&W.goalsBy[k][t])||PROBLEMS[k][t]}`).join('\n');W.goals={short:m('short'),mid:m('mid'),long:m('long')};renderGoals();touch();toast('已彙整')};
+['gShort','gMid','gLong'].forEach(id=>$(id).addEventListener('input',()=>{W.goals={short:$('gShort').value,mid:$('gMid').value,long:$('gLong').value};touch()}));
+$('btnApplySvc').onclick=()=>{
+  if(!W.problems.length){toast('請先勾選照顧問題');return}
+  const lv=Number(W.profile.cms);let n=0;
+  W.problems.forEach(k=>Object.entries(PROBLEMS[k].svc).forEach(([c,q])=>{
+    if(c==='BB'){const bb=CODES.find(x=>x[5]==='BB'&&x[6]===lv&&x[2]==='日');if(bb&&!W.svc[bb[0]]){W.svc[bb[0]]=q;n++}return}
+    if(codeMap[c]&&c.startsWith('GA')){if(!W.resp[c]){W.resp[c]=q;n++}return}
+    if(codeMap[c]&&!W.svc[c]){W.svc[c]=q;n++}
+  }));
+  touch();toast(n?`已帶入 ${n} 項建議服務，請到費用試算調整次數`:'建議服務都已在試算中');
+};
+
+/* =========================================================
+   九、費用試算
+   ========================================================= */
+function syncCalcProfile(){$('kCms').value=W.profile.cms;$('kCat').value=W.profile.cat;$('kZone').value=W.profile.zone;$('kRemote').value=W.profile.remote;$('kForeign').value=W.profile.foreign}
+['kCms','kCat','kZone','kRemote','kForeign'].forEach(id=>$(id).addEventListener('change',()=>{W.profile={cms:$('kCms').value,cat:$('kCat').value,zone:$('kZone').value,remote:$('kRemote').value,foreign:$('kForeign').value};fillCaseForm();chip();renderCalc();touch()}));
+const price=c=>W.profile.remote==='1'?c[4]:c[3];
+function renderSvcList(){
+  const lv=Number(W.profile.cms);
+  const groups={BA:[],BB:[],BC:[],BD:[],C:[]};
+  CODES.forEach(c=>{if((c[5]==='BB'||c[5]==='BC')&&c[6]!==lv&&!(W.svc[c[0]]>0))return;groups[c[5]].push(c)});
+  $('svcBox').innerHTML=Object.entries(groups).map(([g,list])=>{
+    const rows=list.filter(c=>!onlyUsed||W.svc[c[0]]>0);if(!rows.length)return'';
+    const used=list.filter(c=>W.svc[c[0]]>0).length;
+    return `<details class="grp"${(used||g==='C'||onlyUsed)?' open':''}><summary>${GROUP_NAME[g]}${used?` <span class="pill">${used} 項</span>`:''}</summary><div>${rows.map(c=>`<div class="svc"><div class="nm"><b>${c[0]}</b>${c[1]}<br><small>${fmt(price(c))} 元／${c[2]}${(c[5]==='BB'||c[5]==='BC')&&c[6]!==lv?'（與目前等級不符）':''}</small></div><input type="number" inputmode="numeric" min="0" step="1" data-svc="${c[0]}" value="${W.svc[c[0]]||''}" placeholder="0"></div>`).join('')}</div></details>`}).join('');
+  $('respBox').innerHTML=RESP_CODES.map(c=>`<div class="svc"><div class="nm"><b>${c[0]}</b>${c[1]}<br><small>${fmt(price(c))} 元／${c[2]}</small></div><input type="number" inputmode="numeric" min="0" step="1" data-resp="${c[0]}" value="${W.resp[c[0]]||''}" placeholder="每年"></div>`).join('');
+  $('tTrips').value=W.trans.trips||0;$('tPrice').value=W.trans.price||'';
+  $('eGroup').value=W.ef.group;$('eAmt').value=W.ef.amt||0;$('eFa').value=W.ef.fa||0;$('eUsed').value=W.ef.used||0;
+}
+function renderCalc(){syncCalcProfile();renderSvcList();updateCalc()}
+$('svcBox').addEventListener('input',e=>{const c=e.target.dataset.svc;if(!c)return;const v=Math.max(0,Number(e.target.value)||0);if(v)W.svc[c]=v;else delete W.svc[c];updateCalc();touch()});
+$('respBox').addEventListener('input',e=>{const c=e.target.dataset.resp;if(!c)return;const v=Math.max(0,Number(e.target.value)||0);if(v)W.resp[c]=v;else delete W.resp[c];updateCalc();touch()});
+['tTrips','tPrice'].forEach(id=>$(id).addEventListener('input',()=>{W.trans={trips:Number($('tTrips').value)||0,price:$('tPrice').value};updateCalc();touch()}));
+['eGroup','eAmt','eFa','eUsed'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{W.ef={group:$('eGroup').value,amt:Number($('eAmt').value)||0,fa:Number($('eFa').value)||0,used:Number($('eUsed').value)||0};updateCalc();touch()})));
+$('btnOnlyUsed').onclick=()=>{onlyUsed=!onlyUsed;$('btnOnlyUsed').textContent=onlyUsed?'顯示全部項目':'只顯示已填項目';renderSvcList()};
+$('btnClearSvc').onclick=async()=>{if(await ask('把照顧及專業服務次數全部歸零？')){W.svc={};renderSvcList();updateCalc();touch()}};
+
+function calc(){
+  const p=W.profile, lv=Number(p.cms), cat=p.cat, foreign=p.foreign==='1';
+  const base=RULE.quota[lv];
+  const quota=foreign?Math.round(base*RULE.foreignRatio):base;
+  const lines=Object.entries(W.svc).filter(([c,q])=>q>0&&codeMap[c]).map(([c,q])=>{const d=codeMap[c];return{code:c,name:d[1],unit:d[2],q,price:price(d),sub:price(d)*q,grp:d[5]}});
+  const total=lines.reduce((a,b)=>a+b.sub,0);
+  const rate=RULE.copay.care[cat];
+  const within=Math.min(total,quota), over=Math.max(0,total-quota);
+  const care={base,quota,total,within,over,rate,gov:within*(1-rate),copay:within*rate,family:within*rate+over,lines,foreign,baUsed:foreign&&lines.some(l=>l.grp==='BA')};
+  // 交通
+  const tq=RULE.trans[p.zone], tPrice=Number(W.trans.price)||0, tTotal=(W.trans.trips||0)*tPrice, tRate=RULE.copay.trans[p.zone][cat];
+  const tWithin=Math.min(tTotal,tq),tOver=Math.max(0,tTotal-tq);
+  const trans={quota:tq,total:tTotal,rate:tRate,within:tWithin,over:tOver,family:tWithin*tRate+tOver,gov:tWithin*(1-tRate),priceMissing:(W.trans.trips>0&&!tPrice)};
+  // 喘息
+  const rq=RULE.resp(lv), rLines=Object.entries(W.resp).filter(([c,q])=>q>0&&codeMap[c]).map(([c,q])=>{const d=codeMap[c];return{code:c,name:d[1],unit:d[2],q,price:price(d),sub:price(d)*q}});
+  const rTotal=rLines.reduce((a,b)=>a+b.sub,0), rRate=RULE.copay.resp[cat], rWithin=Math.min(rTotal,rq), rOver=Math.max(0,rTotal-rq);
+  const resp={quota:rq,total:rTotal,rate:rRate,within:rWithin,over:rOver,family:rWithin*rRate+rOver,gov:rWithin*(1-rRate),lines:rLines};
+  // 輔具
+  const g2=W.ef.group==='2', eq=RULE.ef[W.ef.group], eLeft=Math.max(0,eq-(W.ef.used||0)), aid=W.ef.amt||0, fa=W.ef.fa||0;
+  const faOk=g2?Math.min(fa,RULE.efGroup2FaCap):fa, faOver=fa-faOk;
+  const eAmt=aid+fa, eRate=RULE.copay.ef[cat], eWithin=Math.min(aid+faOk,eLeft), eOver=eAmt-eWithin;
+  const ef={quota:eq,left:eLeft,amt:eAmt,rate:eRate,within:eWithin,over:eOver,faOver,g2,family:eWithin*eRate+eOver,gov:eWithin*(1-eRate)};
+  return{care,trans,resp,ef};
+}
+const pct=r=>(r*100).toFixed(0)+'%';
+function sumBox(items){return items.map(([k,v,hi])=>`<div class="sum${hi?' hi':''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
+function updateCalc(){
+  const r=calc(), c=r.care;
+  $('sumCare').innerHTML=sumBox([['每月額度'+(c.foreign?'（外看 30%）':''),fmt(c.quota)],['服務總額',fmt(c.total)],['政府給付',fmt(c.gov)],['部分負擔（'+pct(c.rate)+'）',fmt(c.copay)],['超額自費',fmt(c.over)],['家屬每月約付',fmt(c.family),1]]);
+  const used=c.quota?Math.min(100,c.total/c.quota*100):0; $('barCare').style.width=used+'%'; $('barCare').classList.toggle('over',c.total>c.quota);
+  let w='';
+  if(c.total>c.quota)w+=`<div class="bad">超出額度 ${fmt(c.over)} 元，這部分需全額自費。</div>`;
+  else if(c.total)w+=`<div class="note">額度使用 ${used.toFixed(0)}%，還剩 ${fmt(c.quota-c.total)} 元。</div>`;
+  if(c.baUsed)w+=`<div class="warn">外籍看護家庭的額度不能用於居家照顧服務（BA 碼）。日間照顧、家庭托顧等社區式服務自 114/9/1 起可使用。</div>`;
+  $('careWarn').innerHTML=w;
+  const t=r.trans;
+  $('sumTrans').innerHTML=sumBox([['每月額度',fmt(t.quota)],['總額',fmt(t.total)],['部分負擔比率',pct(t.rate)],['家屬每月約付',fmt(t.family),1]])+(t.priceMissing?'<div class="warn" style="grid-column:1/-1">請填每趟價格（各縣市公告不同）。</div>':'');
+  const s=r.resp;
+  $('sumResp').innerHTML=sumBox([['每年額度',fmt(s.quota)],['預計使用',fmt(s.total)],['部分負擔（'+pct(s.rate)+'）',fmt(s.within*s.rate)],['超額自費',fmt(s.over)],['家屬全年約付',fmt(s.family),1]]);
+  const e=r.ef;
+  $('sumEF').innerHTML=sumBox([['3 年額度',fmt(e.quota)],['剩餘額度',fmt(e.left)],['部分負擔比率',pct(e.rate)],['超額自費',fmt(e.over)],['家屬約付',fmt(e.family),1]]);
+  $('efNote').innerHTML=(e.g2?'<div class="note">第二組與第一組只能擇一。115/6/30 前已獲第一組給付者，須自該照顧計畫核定日起滿 3 年才能申請第二組。</div>':'')+(e.faOver?`<div class="warn">第二組的居家無障礙改善 3 年以 20,000 元為限，超過的 ${fmt(e.faOver)} 元需自費。</div>`:'');
+  $('familyText').textContent=familyText(r);
+}
+function qtyTxt(l){return l.unit.startsWith('每')?`${l.q} 單位（${l.unit}）`:(l.unit.startsWith('組')?`${l.q} ${l.unit}`:`${l.q} ${l.unit}`)}
+function catName(c){return{1:'第一類（低收入戶、中低收入戶等）',2:'第二類',3:'第三類（一般戶）'}[c]}
+function familyText(r){
+  const p=W.profile,c=r.care,L=[];
+  L.push(`長照需要等級第 ${p.cms} 級，部分負擔身分為${catName(p.cat)}。`);
+  L.push(`照顧及專業服務每月額度 ${fmt(c.quota)} 元${c.foreign?'（聘有外籍看護，依規定為 30%）':''}，額度內自付 ${pct(c.rate)}。`);
+  if(c.lines.length){
+    L.push('');L.push('目前規劃的服務（每月）：');
+    c.lines.forEach(l=>L.push(`・${l.name}：${qtyTxt(l)}，${fmt(l.sub)} 元`));
+    L.push('');
+    L.push(`服務總額 ${fmt(c.total)} 元，政府給付 ${fmt(c.gov)} 元，家屬每月約付 ${fmt(c.family)} 元${c.over?`（其中 ${fmt(c.over)} 元為超出額度的自費）`:''}。`);
+  }
+  if(r.trans.total)L.push(`交通接送每月 ${W.trans.trips} 趟，家屬約付 ${fmt(r.trans.family)} 元。`);
+  if(r.resp.total)L.push(`喘息服務全年預計 ${fmt(r.resp.total)} 元，家屬全年約付 ${fmt(r.resp.family)} 元。`);
+  if(r.ef.amt)L.push(`輔具及居家無障礙預估 ${fmt(r.ef.amt)} 元，家屬約付 ${fmt(r.ef.family)} 元。`);
+  L.push('');L.push('以上為試算，實際金額以照顧管理中心核定及服務單位收費為準。');
+  return L.join('\n');
+}
+$('btnCopyFamily').onclick=()=>copy($('familyText').textContent);
+
+/* =========================================================
+   十、照顧計畫
+   ========================================================= */
+const lvTxt=(lvArr,v)=>(lvArr.find(x=>x[0]===v)||['',''])[1];
+function genPlan(){
+  const r=calc(),c=r.care,p=W.profile,L=[];
+  const who=cur?`${cur.code}${cur.name?'（'+cur.name+'）':''}`:'（未建檔）';
+  L.push('照顧計畫');
+  L.push(`個案：${who}　擬定日期：${today()}`);
+  L.push('');
+  L.push('一、基本狀況');
+  L.push(`長照需要等級：第 ${p.cms} 級；部分負擔身分：${catName(p.cat)}${p.foreign==='1'?'；聘有外籍家庭看護工':''}。`);
+  if(W.notes.health)L.push(`健康狀況：${W.notes.health}`);
+  if(W.notes.living)L.push(`居住與照顧安排：${W.notes.living}`);
+  if(W.notes.wish)L.push(`個案與家屬期待：${W.notes.wish}`);
+  L.push('');
+  L.push('二、評估摘要');
+  const adlNeed=ADL.filter(([k])=>W.adl[k]==='1'||W.adl[k]==='2').map(([k,t])=>`${t}（${lvTxt(ADL_LV,W.adl[k])}）`);
+  const adlInd=ADL.filter(([k])=>W.adl[k]==='0').map(([,t])=>t);
+  L.push(`ADL：${adlNeed.length?'需協助項目為'+adlNeed.join('、'):'無需協助項目或尚未評估'}${adlInd.length?'；可獨立完成'+adlInd.join('、'):''}。`);
+  const iNeed=IADL.filter(([k])=>W.iadl[k]==='1'||W.iadl[k]==='2').map(([k,t])=>`${t}（${lvTxt(IADL_LV,W.iadl[k])}）`);
+  L.push(`IADL：${iNeed.length?'需協助項目為'+iNeed.join('、'):'無需協助項目或尚未評估'}。`);
+  Object.entries(FLAGS).forEach(([g,items])=>{const on=items.filter(([k])=>W.flags[k]).map(([,t])=>t);if(on.length)L.push(`${g}：${on.join('、')}。`)});
+  if(W.notes.other)L.push(`其他：${W.notes.other}`);
+  L.push('');
+  L.push('三、照顧問題與目標');
+  if(W.problems.length){W.problems.forEach((k,i)=>{const pr=PROBLEMS[k],g=W.goalsBy[k]||{};L.push(`${i+1}. ${pr.name}`);L.push(`　短期：${g.short||pr.short}`);L.push(`　中期：${g.mid||pr.mid}`);L.push(`　長期：${g.long||pr.long}`)})}
+  else L.push('（尚未選擇照顧問題）');
+  if(W.goals.short||W.goals.mid||W.goals.long){L.push('');L.push('整體目標');if(W.goals.short)L.push('短期：\n'+W.goals.short);if(W.goals.mid)L.push('中期：\n'+W.goals.mid);if(W.goals.long)L.push('長期：\n'+W.goals.long)}
+  L.push('');
+  L.push('四、服務計畫（每月）');
+  if(c.lines.length){c.lines.forEach(l=>L.push(`・${l.code} ${l.name}：${qtyTxt(l)} × ${fmt(l.price)} = ${fmt(l.sub)} 元`))}else L.push('（尚未安排照顧及專業服務）');
+  L.push(`照顧及專業服務：額度 ${fmt(c.quota)} 元，使用 ${fmt(c.total)} 元，政府給付 ${fmt(c.gov)} 元，部分負擔 ${fmt(c.copay)} 元${c.over?`，超額自費 ${fmt(c.over)} 元`:''}。`);
+  if(r.trans.total)L.push(`交通接送（DA01）：每月 ${W.trans.trips} 趟，總額 ${fmt(r.trans.total)} 元，自付 ${fmt(r.trans.family)} 元。`);
+  if(r.resp.lines.length){L.push('喘息服務（全年）：'+r.resp.lines.map(l=>`${l.code} ${l.name.replace(/（.*?）/g,'')} ${l.q} 單位（每單位 ${l.unit}）`).join('、')+`，總額 ${fmt(r.resp.total)} 元，自付 ${fmt(r.resp.family)} 元。`)}
+  if(r.ef.amt)L.push(`輔具及居家無障礙（第${W.ef.group==='2'?'二':'一'}組）：預估 ${fmt(r.ef.amt)} 元（輔具 ${fmt(W.ef.amt||0)}、無障礙改善 ${fmt(W.ef.fa||0)}），自付 ${fmt(r.ef.family)} 元。`);
+  L.push(`家屬每月約付（照顧及專業＋交通）：${fmt(c.family+r.trans.family)} 元。`);
+  L.push('');
+  L.push('五、資源連結與轉介');
+  const autoRes=[...new Set(W.problems.map(k=>PROBLEMS[k].res).filter(Boolean))];
+  if(W.plan.refer)L.push(W.plan.refer);
+  if(autoRes.length)L.push('建議評估連結：'+autoRes.join('、')+'。');
+  if(!W.plan.refer&&!autoRes.length)L.push('（無）');
+  L.push('');
+  L.push('六、備註');
+  L.push(W.plan.memo||'依個案狀況變化適時複評並調整計畫。');
+  L.push('');
+  L.push(`※ 費用依《長期照顧服務申請及給付辦法》（114.6.19 修正、115.7.1 全部施行）附表試算，實際以照顧管理中心核定為準。`);
+  W.plan.text=L.join('\n'); touch();
+}
+function renderPlan(){$('pRefer').value=W.plan.refer;$('pMemo').value=W.plan.memo;$('planText').value=W.plan.text}
+$('btnGenPlan').onclick=async()=>{if(W.plan.text&&W.plan._edited&&!await ask('重新產生會覆蓋你修改過的文字，確定嗎？'))return;W.plan._edited=false;genPlan();renderPlan();toast('已產生')};
+$('planText').addEventListener('input',()=>{W.plan.text=$('planText').value;W.plan._edited=true;touch()});
+['pRefer','pMemo'].forEach(id=>$(id).addEventListener('input',()=>{W.plan.refer=$('pRefer').value;W.plan.memo=$('pMemo').value;touch()}));
+$('btnCopyPlan').onclick=()=>copy($('planText').value);
+$('btnPrintPlan').onclick=()=>{let w=null;try{w=window.open('','_blank')}catch(e){}if(!w){try{window.print()}catch(e){}toast('這裡無法開列印視窗，請按「複製全文」貼到 Word 列印');return}w.document.write(`<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>照顧計畫</title><style>body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;padding:24px;color:#222}pre{white-space:pre-wrap;font-family:inherit;font-size:12pt;line-height:1.8}</style></head><body><pre>${esc($('planText').value)}</pre></body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)};
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('已複製')}}
+
+/* =========================================================
+   十一、社會資源
+   ========================================================= */
+async function loadRes(){resources=await dbAll('resources');if(!resources.length){const meta=await dbGet('meta','seeded');if(!meta){for(const r of DEFAULT_RES){await dbPut('resources',Object.assign({id:uid()},r))}await dbPut('meta',{id:'seeded',v:1});resources=await dbAll('resources')}}}
+function renderRes(){
+  const cats=[...new Set(resources.map(r=>r.cat).filter(Boolean))].sort();
+  const sel=$('resCat').value;
+  $('resCat').innerHTML='<option value="">全部類別</option>'+cats.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('');
+  $('resCats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  const q=$('resSearch').value.trim();
+  const list=resources.filter(r=>(!sel||r.cat===sel)&&(!q||[r.name,r.cat,r.area,r.desc,r.tel].join(' ').includes(q))).sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||a.name.localeCompare(b.name));
+  $('resList').innerHTML=list.map(r=>`<div class="res"><div class="t">${esc(r.name)} <span class="pill">${esc(r.cat||'未分類')}</span>${r.area?` <span class="pill">${esc(r.area)}</span>`:''}</div><div class="m">${esc(r.desc)}</div><div class="m">${r.tel?`電話 <a href="tel:${esc(r.tel.replace(/[^0-9+#*]/g,''))}">${esc(r.tel)}</a>　`:''}${/^https?:\/\//.test(r.url||'')?`<a href="${esc(r.url)}" target="_blank" rel="noopener">開啟網站</a>`:''}</div><div class="btns" style="margin-top:4px"><button class="btn sm ghost" data-er="${esc(r.id)}">編輯</button><button class="btn sm sec" data-ar="${esc(r.id)}">加入照顧計畫轉介</button></div></div>`).join('')||'<div class="muted" style="padding:8px 0">找不到符合的資源。</div>';
+}
+$('resSearch').addEventListener('input',renderRes);$('resCat').addEventListener('change',renderRes);
+$('resList').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-er]'),ad=e.target.closest('[data-ar]');
+  if(ed){editingRes=resources.find(r=>r.id===ed.dataset.er);openResEdit()}
+  if(ad){const r=resources.find(x=>x.id===ad.dataset.ar);const line=`${r.name}${r.tel?'（'+r.tel+'）':''}`;W.plan.refer=(W.plan.refer?W.plan.refer+'\n':'')+line;touch();toast('已加入照顧計畫的轉介欄')}
+});
+function openResEdit(){const r=editingRes||{};$('rName').value=r.name||'';$('rCat').value=r.cat||'';$('rArea').value=r.area||'';$('rTel').value=r.tel||'';$('rUrl').value=r.url||'';$('rDesc').value=r.desc||'';$('btnDelRes').style.display=editingRes?'':'none';$('resEdit').style.display='block';$('resEdit').scrollIntoView({behavior:'smooth'})}
+$('btnNewRes').onclick=()=>{editingRes=null;openResEdit()};
+$('btnCancelRes').onclick=()=>{$('resEdit').style.display='none'};
+$('btnSaveRes').onclick=async()=>{const name=$('rName').value.trim();if(!name){toast('請填名稱');return}const r=Object.assign(editingRes||{id:uid()},{name,cat:$('rCat').value.trim(),area:$('rArea').value.trim(),tel:$('rTel').value.trim(),url:$('rUrl').value.trim(),desc:$('rDesc').value.trim(),updatedAt:new Date().toISOString()});await dbPut('resources',r);resources=await dbAll('resources');$('resEdit').style.display='none';renderRes();toast('已儲存')};
+$('btnDelRes').onclick=async()=>{if(!editingRes||!await ask('刪除「'+editingRes.name+'」？'))return;await dbDel('resources',editingRes.id);resources=await dbAll('resources');$('resEdit').style.display='none';renderRes()};
+
+/* =========================================================
+   十二、備份、說明
+   ========================================================= */
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pass,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function buildBackup(){
+  if(cur)await saveWork();
+  const data={app:'acm-tool',ver:1,exportedAt:new Date().toISOString(),cases:await dbAll('cases'),resources:await dbAll('resources')};
+  let out=JSON.stringify(data), pass=$('bkPass').value;
+  if(pass){if(!crypto.subtle){toast('這個環境不支援加密，請用網址開啟');return null}const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const key=await deriveKey(pass,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(out));out=JSON.stringify({app:'acm-tool',enc:'AES-GCM',salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+  return {out,pass};
+}
+async function markBackup(){await dbPut('meta',{id:'lastBackup',at:new Date().toISOString()});renderSetting()}
+$('btnExport').onclick=async()=>{
+  const b=await buildBackup();if(!b)return;
+  const filename=`個管工作台備份_${today()}${b.pass?'_加密':''}.json`;
+  // 在 claude.ai 頁面裡，用平台的下載功能；其他地方用一般下載
+  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename,data:new Blob([b.out],{type:'application/json'})});await markBackup();toast('已匯出');return}}}catch(e){toast('下載被取消或無法使用，請改用「複製備份內容」');return}
+  const blob=new Blob([b.out],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  await markBackup();toast(b.pass?'已匯出加密備份':'已匯出（未加密）');
+};
+$('btnCopyBackup').onclick=async()=>{const b=await buildBackup();if(!b)return;await copy(b.out);await markBackup();toast(b.pass?'已複製加密的備份內容':'已複製備份內容（未加密）')};
+$('btnPasteImport').onclick=async()=>{const t=$('pasteBox').value.trim();if(!t){toast('請先貼上備份內容');return}await importText(t);$('pasteBox').value=''};
+$('fileImport').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)await importText(await f.text())});
+async function importText(text){
+  try{
+    let obj=JSON.parse(text);
+    if(obj.enc){const pass=$('bkPass').value||await askText('這是加密備份，請輸入密碼');if(!pass)return;const key=await deriveKey(pass,unb64(obj.salt));let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(obj.iv)},key,unb64(obj.data))}catch(err){toast('密碼錯誤或檔案損壞');return}obj=JSON.parse(dec.decode(pt))}
+    if(obj.app!=='acm-tool'||!Array.isArray(obj.cases)){toast('不是本工具的備份檔');return}
+    const mode=$('impMode').value;
+    if(mode==='replace'&&!await ask('全部取代會刪除這台裝置上現有的個案與資源，確定嗎？'))return;
+    if(mode==='replace'){await dbClear('cases');await dbClear('resources')}
+    const exist=await dbAll('cases');let n=0;
+    for(const c of obj.cases){const same=exist.find(x=>x.id===c.id||x.code===c.code);if(same&&mode==='merge'){if((c.updatedAt||'')<=(same.updatedAt||''))continue;c.id=same.id}await dbPut('cases',c);n++}
+    const er=await dbAll('resources');for(const r of (obj.resources||[])){if(mode==='merge'&&er.find(x=>x.id===r.id||x.name===r.name))continue;await dbPut('resources',r)}
+    await dbPut('meta',{id:'seeded',v:1});
+    resources=await dbAll('resources');cur=null;W=blankWork();loadWorkToForms();chip();renderCases();$('caseEdit').style.display='none';toast(`已匯入 ${n} 位個案`);
+  }catch(err){console.error(err);toast('匯入失敗：檔案格式不正確')}
+}
+$('btnWipe').onclick=async()=>{if(!await ask('刪除這台裝置上的全部個案與資源？建議先匯出備份。'))return;if(await askText('請輸入「刪除」確認')!=='刪除')return;await dbClear('cases');await dbClear('resources');await dbClear('meta');cur=null;W=blankWork();await loadRes();loadWorkToForms();chip();renderCases();$('caseEdit').style.display='none';toast('已全部刪除')};
+async function renderSetting(){
+  const lb=await dbGet('meta','lastBackup');const n=(await dbAll('cases')).length;
+  let s=`目前有 ${n} 位個案。上次匯出備份：${lb?lb.at.slice(0,10):'尚未備份'}。`;
+  if(navigator.storage&&navigator.storage.persisted){const p=await navigator.storage.persisted();s+=p?' 瀏覽器已設為長期保存。':' 瀏覽器可能在空間不足時清除資料，請定期備份。'}
+  $('storageInfo').textContent=s;
+  const q=RULE.quota;
+  $('ruleInfo').innerHTML=`<div class="note">依據：${esc(RULE.name)}<br>使用附表：${esc(RULE.tables)}<br>施行日：${esc(RULE.effective)}<br>查證日期：${esc(RULE.checked)}</div>
+  <table><tr><th>等級</th><th class="n">照顧及專業（月）</th><th class="n">外看 30%</th><th class="n">喘息（年）</th></tr>${[2,3,4,5,6,7,8].map(l=>`<tr><td>第 ${l} 級</td><td class="n">${fmt(q[l])}</td><td class="n">${fmt(q[l]*RULE.foreignRatio)}</td><td class="n">${fmt(RULE.resp(l))}</td></tr>`).join('')}</table>
+  <h3>部分負擔比率（第一類／第二類／第三類）</h3>
+  <table><tr><td>照顧及專業服務</td><td class="n">0／5／16%</td></tr><tr><td>喘息服務</td><td class="n">0／5／16%</td></tr><tr><td>輔具及居家無障礙</td><td class="n">0／10／30%</td></tr><tr><td>輔具及居家無障礙額度（3 年）</td><td class="n">第一組 40,000／第二組 60,000（無障礙改善以 20,000 為限）</td></tr>
+  ${[1,2,3,4].map(z=>`<tr><td>交通接送 第${z}區（每月 ${fmt(RULE.trans[z])} 元）</td><td class="n">0／${Math.round(RULE.copay.trans[z][2]*100)}／${Math.round(RULE.copay.trans[z][3]*100)}%</td></tr>`).join('')}</table>
+  <h3>需要你留意的地方</h3>
+  <div class="warn">・交通接送每趟價格（DA01）由各縣市公告，工具不內建，請自行填入。<br>
+  ・輔具及居家無障礙只估總額度；各品項的補助上限與使用年限請查附表四 E、F 碼。<br>
+  ・外籍看護家庭：額度為照顧及專業服務的 30%，不得用於居家照顧（BA 碼）；其喘息服務的適用規定請依縣市照管中心說明。<br>
+  ・AA 碼（照顧管理與各項加計）未列入試算。<br>
+  ・試算金額以四捨五入顯示，實際以照管中心核定與服務單位核銷為準。</div>`;
+}
+
+/* =========================================================
+   十三、啟動
+   ========================================================= */
+function loadWorkToForms(){renderAssess();syncCalcProfile();renderCalc();renderGoals();renderPlan();}
+(async function init(){
+  try{db=await openDB()}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="bad">這個瀏覽器無法使用本機資料庫（可能是無痕模式或直接開檔案）。可以試算，但資料無法保存。</div>')}
+  if(db){await loadRes();await renderCases()}
+  loadWorkToForms();chip();
+  if(navigator.storage&&navigator.storage.persist){try{await navigator.storage.persist()}catch(e){}}
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  window.addEventListener('beforeunload',()=>{if(cur){cur.work=W;}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveWork()});
+})();
+</script>
+</body>
+</html>
