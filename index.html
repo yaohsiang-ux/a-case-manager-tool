@@ -102,7 +102,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
   section.page.print-on{display:block!important}
   .card{border:0;padding:0}
   pre.out{border:0;padding:0;font-size:12pt}
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing #printArea{display:block!important}
 }
+#printArea{display:none}
+#printArea .pdoc{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#222;font-size:12pt;line-height:1.75}
+#printArea .pdoc+.pdoc{page-break-before:always;break-before:page}
+#printArea h1{font-size:17pt;text-align:center;margin:0 0 6px}
+#printArea h2{font-size:13pt;margin:14px 0 4px}
+#printArea p{margin:0 0 2px;white-space:pre-wrap}
+@page{size:A4;margin:18mm 16mm}
 </style>
 </head>
 <body>
@@ -206,7 +215,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
 <section class="page" id="p-goals">
   <div class="card">
     <h2>照顧問題與目標</h2>
-    <div class="note">系統依現況評估自動帶出可能的照顧問題。勾選要列入計畫的問題，再按「帶入建議目標」，文字都可以直接修改。</div>
+    <div class="note">問題項目採照顧管理評估量表的「照顧問題清單」34 項，第 34 項「其他問題」可自己寫。系統會依現況評估標出「建議」的項目；勾選要列入計畫的問題，再按「帶入建議目標」，文字都可以直接修改。</div>
     <div class="chk" id="probPick"></div>
     <div class="btns"><button class="btn sec" id="btnFillGoals">帶入建議目標（只補空白欄位）</button><button class="btn ghost" id="btnResetGoals">清除並重新帶入</button></div>
     <div id="goalBox"></div>
@@ -293,7 +302,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
       <div><label class="f">轉介或連結的資源（選填，會列入計畫）</label><textarea id="pRefer" placeholder="例如：轉介西區輔具中心評估輪椅；提供家庭照顧者關懷專線"></textarea></div>
       <div><label class="f">計畫備註</label><textarea id="pMemo" placeholder="例如：每 3 個月複評；家屬同意先試用 1 個月"></textarea></div>
     </div>
-    <div class="btns"><button class="btn" id="btnGenPlan">重新產生計畫</button><button class="btn sec" id="btnCopyPlan">複製全文</button><button class="btn ghost" id="btnPrintPlan">列印 / 存 PDF</button></div>
+    <div class="btns"><button class="btn" id="btnGenPlan">重新產生計畫</button><button class="btn sec" id="btnCopyPlan">複製全文</button><button class="btn sec" id="btnWordPlan">下載 Word</button><button class="btn sec" id="btnPdfPlan">存成 PDF</button></div>
   </div>
   <div class="card">
     <textarea id="planText" style="min-height:520px;font-size:15px;line-height:1.7"></textarea>
@@ -332,14 +341,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
 <!-- ============ 設定 ============ -->
 <section class="page" id="p-setting">
   <div class="card">
-    <h2>備份與移轉</h2>
-    <div class="note">換手機、換電腦或清除瀏覽器資料前，請先匯出備份。備份檔含個案資料，建議設定密碼；密碼忘記就無法還原。</div>
+    <h2>匯出報表（Word / PDF）</h2>
+    <div class="note">把個案的照顧計畫匯出成 Word 或 PDF，可以存檔、列印或交給同事。沒產生過計畫的個案，會依目前的評估與試算自動產生。</div>
+    <div class="row">
+      <div><label class="f">匯出範圍</label><select id="rptScope"><option value="cur">目前開啟的個案</option><option value="all">全部個案（每位一頁起）</option></select></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="btnWordAll">下載 Word</button>
+      <button class="btn sec" id="btnPdfAll">存成 PDF</button>
+    </div>
+    <div class="muted" style="margin-top:6px">存成 PDF 會打開列印視窗，目的地選「另存為 PDF」（iPhone 按分享 → 存到「檔案」）。</div>
+  </div>
+  <div class="card">
+    <h2>換裝置用的備份檔</h2>
+    <div class="note">Word 和 PDF 是給人看的，工具讀不回來。要換手機、換電腦，或清除瀏覽器資料前，請匯出這個備份檔，到新裝置再匯入。備份檔含個案資料，建議設定密碼；密碼忘記就無法還原。</div>
     <div class="row">
       <div><label class="f">備份密碼（選填，建議設定）</label><input type="password" id="bkPass" autocomplete="new-password"></div>
     </div>
     <div class="btns">
-      <button class="btn" id="btnExport">匯出全部資料</button>
-      <label class="btn sec" style="display:inline-block">匯入備份檔<input type="file" id="fileImport" accept=".json,application/json" style="display:none"></label>
+      <button class="btn" id="btnExport">匯出備份檔</button>
+      <label class="btn sec" style="display:inline-block">匯入備份檔<input type="file" id="fileImport" accept=".acm,.json,application/json,application/octet-stream" style="display:none"></label>
       <button class="btn ghost" id="btnCopyBackup">複製備份內容</button>
     </div>
     <div class="muted" style="margin-top:6px">如果下載被擋，可以按「複製備份內容」，貼到記事本存成檔案，或直接貼到另一台裝置下方的欄位匯入。</div>
@@ -370,8 +391,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px}
 </section>
 
 </main>
-<footer>A 個管工作台 試用版 v1.1.0（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
+<footer>A 個管工作台 試用版 v1.3.0（115/7/1 施行版） ・ 資料只存在本機 ・ 試算結果僅供說明，實際以照管中心核定與服務單位核銷為準</footer>
 <div class="toast" id="toast"></div>
+<div id="printArea"></div>
 <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(40,25,15,.45);z-index:100;align-items:center;justify-content:center;padding:16px">
   <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
     <div id="mTitle" style="font-weight:700;margin-bottom:10px;white-space:pre-wrap"></div>
@@ -478,117 +500,93 @@ const ADL_LV = [['','未評'],['0','可獨立'],['1','需部分協助'],['2','�
 const IADL = [['phone','使用電話'],['shop','購物'],['cook','備餐'],['house','家務'],['laundry','洗衣'],['transport','外出交通'],['med','服藥'],['money','處理財務']];
 const IADL_LV = [['','未評'],['0','可獨立'],['1','需協助'],['2','無法執行']];
 const FLAGS = {
-  '認知與行為':[['memory','記憶力明顯減退'],['orient','定向感差'],['dementia','有失智症診斷'],['wander','遊走或迷路'],['aggress','妨礙或攻擊行為'],['sleep','日夜顛倒或睡眠困擾'],['refuse','拒絕照顧'],['mood','情緒低落或退縮']],
-  '健康與管路':[['ngt','鼻胃管'],['foley','導尿管'],['trach','氣切或需抽痰'],['wound','壓傷或傷口'],['fall','半年內跌倒'],['polypharm','多重用藥或常忘記服藥'],['dm','需監測血糖'],['constip','便秘需協助']],
+  '認知與行為':[['memory','記憶力明顯減退'],['orient','定向感差'],['dementia','有失智症診斷'],['wander','遊走或迷路'],['aggress','妨礙或攻擊行為'],['sleep','日夜顛倒或睡眠困擾'],['refuse','拒絕照顧'],['mood','情緒低落或退縮'],['comm','表達或理解困難']],
+  '健康與管路':[['ngt','鼻胃管'],['foley','導尿管'],['trach','氣切或需抽痰'],['wound','壓傷或傷口'],['fall','半年內跌倒'],['polypharm','多重用藥或常忘記服藥'],['dm','需監測血糖'],['constip','便秘需協助'],['pain','經常疼痛'],['infect','反覆感染（如泌尿道、肺炎）']],
   '營養與吞嚥':[['wtloss','近期體重減輕'],['choke','吞嚥時嗆咳'],['chew','咀嚼困難'],['appetite','食慾差或進食量少'],['diet','需特殊飲食質地']],
-  '居家環境':[['noelev','住樓層無電梯'],['norail','浴廁無扶手'],['floor','地面濕滑或有高低差'],['light','照明不足'],['bedissue','床的高度不合適或需照顧床']],
+  '居家環境':[['noelev','住樓層無電梯'],['norail','浴廁無扶手'],['floor','地面濕滑或有高低差'],['light','照明不足'],['bedissue','床的高度不合適或需照顧床'],['unsafe','用火、用電或獨處有安全疑慮'],['aidissue','現有輔具不合適或不會使用']],
   '照顧者與支持':[['cgburden','主要照顧者負荷高'],['cgold','照顧者年長或健康不佳'],['alone','獨居'],['nocg','白天無人照顧'],['fw','聘有外籍看護'],['isolate','社會參與減少'],['econ','經濟困難']],
 };
-// 照顧問題：觸發條件、建議目標、建議服務、可連結資源
+// 照顧問題：依照顧管理評估量表「照顧問題清單」34 項。觸發條件、建議目標、建議服務、可連結資源
+const A=(s,k,m=1)=>Number(s.adl[k]||-1)>=m, I=(s,k,m=1)=>Number(s.iadl[k]||-1)>=m;
 const PROBLEMS = {
-  selfcare:{name:'自我照顧能力下降',
-    when:s=>countAdl(s,['eat','groom','toilet','bath','dress'],1)>=2,
-    short:'個案在照顧服務員協助下，每週完成沐浴及個人衛生至少 3 次，維持身體清潔。',
-    mid:'透過復能訓練，個案可自行完成洗臉刷牙及上衣穿脫，減少一項需協助的日常活動。',
-    long:'維持現有自我照顧能力，不再退化，並持續減輕家屬照顧負擔。',
-    svc:{BA07:8,BA02:8,CA07:1}, res:''},
-  mobility:{name:'移位及行走能力受限',
-    when:s=>countAdl(s,['transfer','walk','stairs'],1)>=1,
-    short:'個案在協助下可安全完成床椅間移位，每日至少 2 次，期間無跌倒。',
-    mid:'個案使用合適輔具，可於室內平地行走約 10 公尺。',
-    long:'維持或提升活動能力，可在家人陪同下外出活動。',
-    svc:{CA07:1,BA11:8}, res:'輔具資源中心（助行器、輪椅評估）'},
-  bedbound:{name:'長期臥床或活動受限',
-    when:s=>s.adl.transfer==='2'&&s.adl.walk==='2',
-    short:'每 2 小時協助翻身擺位，1 個月內無新增壓傷。',
-    mid:'照顧者學會正確翻身、擺位與關節活動，並能獨立執行。',
-    long:'維持皮膚完整與關節活動度，預防攣縮與合併症。',
-    svc:{CB04:1,BA10:20,BA11:12}, res:'輔具資源中心（氣墊床、移位機）'},
-  iadl:{name:'工具性日常活動能力下降',
-    when:s=>countIadl(s,1)>=3,
-    short:'每週提供家務及備餐協助，維持居家整潔與規律進食。',
-    mid:'個案在提醒或簡化流程下，可參與 1 項家務或備餐。',
-    long:'建立穩定的生活支持安排，個案可安全居住於家中。',
-    svc:{BA15:8,BA05:4}, res:'在地送餐服務'},
-  swallow:{name:'進食吞嚥困難',
-    when:s=>s.flags.choke||s.flags.chew||s.flags.diet||s.flags.ngt,
-    short:'照顧者學會合適的進食姿勢與食物質地調整，進食時嗆咳次數減少。',
-    mid:'個案用餐時間維持在 30–40 分鐘內，1 個月內無吸入性肺炎。',
-    long:'維持安全的經口進食，體重穩定。',
-    svc:{CB02:1,BA04:30}, res:''},
-  nutrition:{name:'營養不良風險',
-    when:s=>s.flags.wtloss||s.flags.appetite,
-    short:'2 週內完成飲食評估，訂出每日熱量與蛋白質攝取建議。',
-    mid:'3 個月內體重不再下降。',
-    long:'維持理想體重與營養狀態。',
-    svc:{CB01a:1}, res:'在地送餐服務'},
-  fall:{name:'跌倒風險高',
-    when:s=>s.flags.fall||s.flags.floor||s.flags.norail||(s.adl.walk==='1'),
-    short:'1 個月內完成居家環境評估，並改善浴廁及動線的危險因子。',
-    mid:'3 個月內無跌倒事件。',
-    long:'個案與家屬能維持安全的居家環境與活動習慣。',
-    svc:{CC01:1}, res:'輔具資源中心（扶手、止滑、居家無障礙改善）'},
-  env:{name:'居家環境限制活動',
-    when:s=>s.flags.noelev||s.flags.light||s.flags.bedissue,
-    short:'完成居家環境評估並提出改善建議。',
-    mid:'完成必要的無障礙改善或輔具配置。',
-    long:'個案可在家中安全移動，並能依需要外出。',
-    svc:{CC01:1}, res:'輔具及居家無障礙補助'},
-  cognition:{name:'認知功能退化',
-    when:s=>s.flags.memory||s.flags.orient||s.flags.dementia,
-    short:'安排規律作息與認知刺激活動，每週至少 3 次。',
-    mid:'家屬了解與個案溝通及安排生活的技巧。',
-    long:'延緩功能退化，維持在家生活的品質。',
-    svc:{BB:12}, res:'失智共同照護中心、失智社區服務據點'},
-  behavior:{name:'困擾行為影響照顧',
-    when:s=>s.flags.wander||s.flags.aggress||s.flags.sleep||s.flags.refuse,
-    short:'2 週內找出困擾行為的發生時間與誘因，並記錄。',
-    mid:'家屬學會 2 種以上因應方式，困擾行為發生頻率下降。',
-    long:'照顧者能穩定因應，照顧關係維持良好。',
-    svc:{CB03:1,BA18:8}, res:'失智症關懷專線'},
-  skin:{name:'皮膚完整性受損',
-    when:s=>s.flags.wound,
-    short:'傷口每日依指示清潔換藥，並觀察有無感染徵象。',
-    mid:'1 至 2 個月內傷口面積縮小或癒合。',
-    long:'無新增壓傷，照顧者能落實預防措施。',
-    svc:{CD02:1,BA10:20}, res:''},
-  tube:{name:'管路照護需求',
-    when:s=>s.flags.ngt||s.flags.foley||s.flags.trach,
-    short:'照顧者學會管路清潔、固定與異常觀察。',
-    mid:'3 個月內無管路相關感染或非計畫性滑脫。',
-    long:'維持管路照護品質，並視情況評估移除的可能。',
-    svc:{CD02:1,BA17c:30}, res:''},
-  meds:{name:'用藥管理困難',
-    when:s=>s.flags.polypharm||s.adl&&s.iadl.med==='2'||s.flags.dm,
-    short:'建立服藥提醒方式，每週協助分裝藥盒。',
-    mid:'1 個月內按時服藥，無漏服。',
-    long:'個案或家屬可穩定自行管理用藥。',
-    svc:{BA17e:4}, res:'社區藥局用藥諮詢'},
-  continence:{name:'大小便失禁',
-    when:s=>s.adl.bowel==='2'||s.adl.bladder==='2'||s.adl.bowel==='1'||s.adl.bladder==='1',
-    short:'建立定時如廁或更換尿布的時間表，維持會陰部皮膚完整。',
-    mid:'照顧者能正確協助如廁或更換，減少失禁造成的不適。',
-    long:'維持舒適與尊嚴，無失禁相關皮膚問題。',
-    svc:{BA24:20}, res:''},
-  caregiver:{name:'主要照顧者負荷過重',
-    when:s=>s.flags.cgburden||s.flags.cgold||s.flags.nocg,
-    short:'1 個月內安排喘息服務，照顧者每月至少有 1 天休息。',
-    mid:'照顧者了解並使用至少 1 項支持資源。',
-    long:'照顧安排穩定，照顧者身心狀況可持續照顧。',
-    svc:{GA09:24}, res:'家庭照顧者支持服務據點、家庭照顧者關懷專線'},
-  social:{name:'社會參與減少',
-    when:s=>s.flags.isolate||s.flags.alone||s.flags.mood,
-    short:'每週安排至少 1 次外出或與人互動的活動。',
-    mid:'個案固定參與社區據點或日間照顧活動。',
-    long:'建立穩定的人際支持，情緒狀態穩定。',
-    svc:{BA13:4}, res:'社區照顧關懷據點、巷弄長照站'},
-  econ:{name:'經濟困難',
-    when:s=>s.flags.econ,
-    short:'確認福利身分並協助申請可用的補助。',
-    mid:'取得合適的經濟補助或減免。',
-    long:'照顧費用在家庭可負擔範圍內。',
-    svc:{}, res:'1957 福利諮詢專線、區公所社會課'},
+  p01:{no:1,name:'進食問題',when:s=>A(s,'eat')||s.flags.chew||s.flags.appetite,
+    short:'照顧者學會合適的餵食方式與餐具使用，個案每餐進食量達平常的八成以上。',mid:'個案使用輔助餐具，可自行完成部分進食。',long:'維持穩定的進食能力與體重。',svc:{BA04:30,CA07:1},res:'輔具資源中心（輔助餐具）'},
+  p02:{no:2,name:'洗澡問題',when:s=>A(s,'bath'),
+    short:'個案在照顧服務員協助下，每週完成沐浴至少 3 次，維持身體清潔。',mid:'配置洗澡椅、扶手等輔具，個案可參與部分洗澡步驟。',long:'維持身體清潔與皮膚完整，家屬洗澡協助負擔減輕。',svc:{BA07:8},res:'輔具資源中心（洗澡椅、扶手）'},
+  p03:{no:3,name:'個人修飾問題',when:s=>A(s,'groom'),
+    short:'每日協助洗臉、刷牙、梳頭，維持儀容整潔。',mid:'透過復能訓練，個案可自行完成洗臉與刷牙。',long:'維持個人修飾能力與自尊。',svc:{BA02:8,CA07:1},res:''},
+  p04:{no:4,name:'穿脫衣物問題',when:s=>A(s,'dress'),
+    short:'照顧者學會省力的穿脫衣技巧，每日協助更衣。',mid:'個案在簡化衣著或輔具協助下，可自行穿脫上衣。',long:'維持穿脫衣物能力，不再退化。',svc:{BA02:8,CA07:1},res:''},
+  p05:{no:5,name:'大小便控制問題',when:s=>A(s,'bowel')||A(s,'bladder'),
+    short:'建立定時如廁或更換尿布的時間表，維持會陰部皮膚完整。',mid:'照顧者能正確協助如廁或更換，減少失禁造成的不適。',long:'維持舒適與尊嚴，無失禁相關皮膚問題。',svc:{BA24:20},res:''},
+  p06:{no:6,name:'上廁所問題',when:s=>A(s,'toilet'),
+    short:'評估如廁動線並配置便盆椅或扶手，個案可在協助下安全如廁。',mid:'個案在扶手或輔具協助下，可自行完成如廁轉位。',long:'維持如廁自主，減少照顧者夜間協助。',svc:{BA24:20,CA07:1},res:'輔具資源中心（便盆椅、馬桶增高器、扶手）'},
+  p07:{no:7,name:'移位問題',when:s=>A(s,'transfer'),
+    short:'個案在協助下可安全完成床椅間移位，每日至少 2 次，期間無跌倒。',mid:'照顧者學會正確的移位技巧或輔具使用，移位時不需第二人協助。',long:'維持移位能力，可每日下床活動。',svc:{CA07:1},res:'輔具資源中心（移位腰帶、移位板、移位機）'},
+  p08:{no:8,name:'走路問題',when:s=>A(s,'walk'),
+    short:'評估並配置合適的助行輔具，個案可在監督下於室內行走。',mid:'個案使用合適輔具，可於室內平地行走約 10 公尺。',long:'維持或提升行走能力，可在家人陪同下外出活動。',svc:{CA07:1,BA11:8},res:'輔具資源中心（助行器、輪椅評估）'},
+  p09:{no:9,name:'上下樓梯問題',when:s=>A(s,'stairs')||(s.flags.noelev&&A(s,'walk')),
+    short:'安排上下樓協助，個案每週至少外出 1 次。',mid:'評估爬梯機或樓梯扶手，建立安全的上下樓方式。',long:'個案可依需要外出就醫與參與活動。',svc:{BA12:8},res:'爬梯機服務、輔具資源中心'},
+  p10:{no:10,name:'使用電話問題',when:s=>I(s,'phone'),
+    short:'設定簡易撥號或大按鍵電話，個案可撥打 1 位家人。',mid:'個案在緊急時能求助或使用緊急通報設備。',long:'維持與家人的聯繫與緊急求助能力。',svc:{},res:'緊急救援系統（一鍵通報）'},
+  p11:{no:11,name:'購物或外出問題',when:s=>I(s,'shop')||I(s,'transport'),
+    short:'安排代購或陪同外出，確保日常用品不中斷。',mid:'個案在陪同下每週外出至少 1 次。',long:'個案可依需要外出購物或參與活動。',svc:{BA16:4,BA13:4},res:'交通接送、復康巴士'},
+  p12:{no:12,name:'備餐問題',when:s=>I(s,'cook'),
+    short:'安排餐食照顧或送餐，個案每日三餐規律進食。',mid:'個案在簡化流程下可參與簡單備餐。',long:'建立穩定的餐食安排，營養狀態維持良好。',svc:{BA05:20},res:'在地送餐服務'},
+  p13:{no:13,name:'處理家務問題',when:s=>I(s,'house')||I(s,'laundry'),
+    short:'每週提供家務協助，維持居家整潔。',mid:'個案在提醒或簡化流程下，可參與 1 項家務。',long:'個案可安全、整潔地居住於家中。',svc:{BA15:8},res:''},
+  p14:{no:14,name:'用藥問題',when:s=>I(s,'med')||s.flags.polypharm,
+    short:'建立服藥提醒方式，每週協助分裝藥盒。',mid:'1 個月內按時服藥，無漏服。',long:'個案或家屬可穩定自行管理用藥。',svc:{BA17e:4},res:'社區藥局用藥諮詢'},
+  p15:{no:15,name:'處理財務問題',when:s=>I(s,'money'),
+    short:'確認由誰協助處理財務與繳費，建立固定方式。',mid:'帳單與繳費按時完成，無遺漏。',long:'財務安排穩定，個案權益受到保障。',svc:{},res:'1957 福利諮詢專線'},
+  p16:{no:16,name:'溝通問題',when:s=>s.flags.comm,
+    short:'找出個案可用的溝通方式（手勢、圖卡、寫字），照顧者能理解基本需求。',mid:'照顧者學會 2 種以上溝通技巧，溝通誤解減少。',long:'個案能穩定表達需求與意願。',svc:{CA07:1},res:'輔具資源中心（溝通輔具）'},
+  p17:{no:17,name:'短期記憶障礙',when:s=>s.flags.memory||s.flags.orient||s.flags.dementia,
+    short:'安排規律作息與認知刺激活動，每週至少 3 次。',mid:'家屬了解與個案溝通及安排生活的技巧。',long:'延緩功能退化，維持在家生活的品質。',svc:{BB:12},res:'失智共同照護中心、失智社區服務據點'},
+  p18:{no:18,name:'疼痛問題',when:s=>s.flags.pain,
+    short:'記錄疼痛部位、程度與時間，並安排就醫評估。',mid:'照顧者學會擺位與緩解疼痛的方法，疼痛程度下降。',long:'疼痛控制穩定，不影響日常活動與睡眠。',svc:{CD02:1},res:''},
+  p19:{no:19,name:'不動症候群風險',when:s=>s.adl.transfer==='2'&&s.adl.walk==='2',
+    short:'每 2 小時協助翻身擺位，並每日執行關節活動。',mid:'照顧者學會正確翻身、擺位與關節活動，並能獨立執行。',long:'維持關節活動度，預防攣縮、肺炎與壓傷等合併症。',svc:{CB04:1,BA10:20,BA11:12},res:'輔具資源中心（氣墊床、照顧床、移位機）'},
+  p20:{no:20,name:'皮膚照護問題',when:s=>s.adl.bowel==='2'||s.adl.bladder==='2'||s.adl.transfer==='2',
+    short:'每日檢查受壓與會陰部皮膚，保持清潔乾燥。',mid:'照顧者能落實皮膚照護與減壓措施。',long:'皮膚維持完整，無新增壓傷。',svc:{BA10:20,BA01:8},res:'輔具資源中心（減壓坐墊、氣墊床）'},
+  p21:{no:21,name:'傷口問題',when:s=>s.flags.wound,
+    short:'傷口每日依指示清潔換藥，並觀察有無感染徵象。',mid:'1 至 2 個月內傷口面積縮小或癒合。',long:'傷口癒合，照顧者能落實預防措施。',svc:{CD02:1,BA10:20},res:''},
+  p22:{no:22,name:'水份及營養問題',when:s=>s.flags.wtloss||s.flags.appetite,
+    short:'2 週內完成飲食評估，訂出每日熱量、蛋白質與水分攝取建議。',mid:'3 個月內體重不再下降。',long:'維持理想體重與營養狀態。',svc:{CB01a:1},res:'在地送餐服務'},
+  p23:{no:23,name:'吞嚥問題',when:s=>s.flags.choke||s.flags.diet||s.flags.ngt,
+    short:'照顧者學會合適的進食姿勢與食物質地調整，進食時嗆咳次數減少。',mid:'個案用餐時間維持在 30 至 40 分鐘內，期間無吸入性肺炎。',long:'維持安全的經口進食，體重穩定。',svc:{CB02:1,BA04:30},res:''},
+  p24:{no:24,name:'管路照顧問題',when:s=>s.flags.ngt||s.flags.foley||s.flags.trach,
+    short:'照顧者學會管路清潔、固定與異常觀察。',mid:'3 個月內無管路相關感染或非計畫性滑脫。',long:'維持管路照護品質，並視情況評估移除的可能。',svc:{CD02:1,BA17c:30},res:''},
+  p25:{no:25,name:'其他醫療照護問題',when:s=>s.flags.dm||s.flags.constip,
+    short:'依醫囑協助血糖監測或排便處理，並記錄。',mid:'照顧者能辨識異常並知道何時就醫。',long:'慢性病控制穩定，減少急診與住院。',svc:{CD02:1},res:''},
+  p26:{no:26,name:'跌倒風險',when:s=>s.flags.fall||s.flags.floor||s.adl.walk==='1',
+    short:'1 個月內完成居家環境評估，並改善浴廁及動線的危險因子。',mid:'3 個月內無跌倒事件。',long:'個案與家屬能維持安全的居家環境與活動習慣。',svc:{CC01:1},res:'輔具資源中心（扶手、止滑、居家無障礙改善）'},
+  p27:{no:27,name:'安全疑慮',when:s=>s.flags.unsafe||s.flags.wander||(s.flags.alone&&(s.flags.memory||s.flags.dementia)),
+    short:'找出主要的安全風險（用火、用電、走失、獨處），並訂出因應方式。',mid:'完成防走失或緊急通報等安全措施，家屬知道處理流程。',long:'個案可安全地在家生活，無重大意外事件。',svc:{BA18:8},res:'緊急救援系統、防走失手鍊、瓦斯自動斷氣裝置'},
+  p28:{no:28,name:'居住環境障礙',when:s=>s.flags.noelev||s.flags.light||s.flags.bedissue||s.flags.norail,
+    short:'完成居家環境評估並提出改善建議。',mid:'完成必要的無障礙改善或輔具配置。',long:'個案可在家中安全移動，並能依需要外出。',svc:{CC01:1},res:'輔具及居家無障礙補助'},
+  p29:{no:29,name:'社會參與需協助',when:s=>s.flags.isolate||s.flags.alone||s.flags.mood,
+    short:'每週安排至少 1 次外出或與人互動的活動。',mid:'個案固定參與社區據點或日間照顧活動。',long:'建立穩定的人際支持，情緒狀態穩定。',svc:{BA13:4},res:'社區照顧關懷據點、巷弄長照站'},
+  p30:{no:30,name:'困擾行為',when:s=>s.flags.wander||s.flags.aggress||s.flags.sleep||s.flags.refuse,
+    short:'2 週內找出困擾行為的發生時間與誘因，並記錄。',mid:'家屬學會 2 種以上因應方式，困擾行為發生頻率下降。',long:'照顧者能穩定因應，照顧關係維持良好。',svc:{CB03:1,BA18:8},res:'失智症關懷專線'},
+  p31:{no:31,name:'照顧負荷過重',when:s=>s.flags.cgburden||s.flags.cgold||s.flags.nocg,
+    short:'1 個月內安排喘息服務，照顧者每月至少有 1 天休息。',mid:'照顧者了解並使用至少 1 項支持資源。',long:'照顧安排穩定，照顧者身心狀況可持續照顧。',svc:{GA09:24},res:'家庭照顧者支持服務據點、家庭照顧者關懷專線'},
+  p32:{no:32,name:'輔具使用問題',when:s=>s.flags.aidissue,
+    short:'轉介輔具評估，確認現有輔具是否合適。',mid:'完成輔具調整或更換，個案與照顧者會正確使用。',long:'輔具使用安全，並定期檢查維修。',svc:{},res:'輔具資源中心（輔具評估、維修）'},
+  p33:{no:33,name:'感染問題',when:s=>s.flags.infect,
+    short:'照顧者學會手部衛生、口腔與會陰清潔等預防感染措施。',mid:'3 個月內無因感染就醫或住院。',long:'感染風險降低，健康狀況穩定。',svc:{CD02:1},res:''},
+  p34:{no:34,name:'其他問題',when:s=>s.flags.econ,
+    short:'',mid:'',long:'',svc:{},res:''},
 };
+// 舊版問題代號 → 新清單
+const OLD_PROB={selfcare:'p02',mobility:'p07',bedbound:'p19',iadl:'p13',swallow:'p23',nutrition:'p22',fall:'p26',env:'p28',cognition:'p17',behavior:'p30',skin:'p21',tube:'p24',meds:'p14',continence:'p05',caregiver:'p31',social:'p29',econ:'p34'};
+function migrateProblems(w){
+  if(!w||!Array.isArray(w.problems))return w;
+  if(!w.problems.some(k=>OLD_PROB[k]))return w;
+  const gb={};w.problems=[...new Set(w.problems.map(k=>{const n=OLD_PROB[k]||k;if(w.goalsBy&&w.goalsBy[k])gb[n]=w.goalsBy[k];if(k==='econ'&&!w.otherProb)w.otherProb='經濟困難';return n}))].filter(k=>PROBLEMS[k]);
+  w.goalsBy=Object.assign({},w.goalsBy||{},gb);Object.keys(OLD_PROB).forEach(k=>delete w.goalsBy[k]);return w;
+}
+const probName=k=>k==='p34'?('其他問題'+(W.otherProb?'：'+W.otherProb:'')):PROBLEMS[k].name;
 function countAdl(s,keys,min){return keys.filter(k=>Number(s.adl[k]||-1)>=min).length}
 function countIadl(s,min){return IADL.filter(([k])=>Number(s.iadl[k]||-1)>=min).length}
 
@@ -629,7 +627,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 function blankWork(){return{
   profile:{cms:'4',cat:'3',zone:'1',remote:'0',foreign:'0'},
   adl:{},iadl:{},flags:{},notes:{living:'',health:'',wish:'',other:''},
-  problems:[],goalsBy:{},goals:{short:'',mid:'',long:''},
+  problems:[],goalsBy:{},otherProb:'',goals:{short:'',mid:'',long:''},
   svc:{},resp:{},trans:{trips:0,price:''},ef:{group:'1',amt:0,fa:0,used:0},
   plan:{refer:'',memo:'',text:''}
 }}
@@ -660,7 +658,7 @@ function chip(){$('caseChip').textContent=cur?(cur.code+(cur.name?'・'+cur.name
 
 /* 自動存檔（有選個案時） */
 let saveTimer;
-function touch(){if(!cur)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveWork,600)}
+let touch=function(){if(!cur)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveWork,600)};
 async function saveWork(){if(!cur)return;cur.work=JSON.parse(JSON.stringify(W));cur.updatedAt=new Date().toISOString();await dbPut('cases',cur)}
 
 /* =========================================================
@@ -677,7 +675,7 @@ $('caseList').addEventListener('click',async e=>{const b=e.target.closest('[data
 async function openCase(id){
   if(cur)await saveWork();
   cur=await dbGet('cases',id); if(!cur)return;
-  W=Object.assign(blankWork(),JSON.parse(JSON.stringify(cur.work||{})));
+  W=migrateProblems(Object.assign(blankWork(),JSON.parse(JSON.stringify(cur.work||{}))));
   fillCaseForm(); loadWorkToForms(); chip(); renderCases(); renderVisits(); $('caseEdit').style.display='block';
   toast('已開啟 '+cur.code);
 }
@@ -710,7 +708,7 @@ function renderVisits(){
 }
 $('visitList').addEventListener('click',async e=>{
   const l=e.target.closest('[data-load]'),d=e.target.closest('[data-dv]');
-  if(l){const v=cur.visits.find(x=>x.id===l.dataset.load);if(!v)return;if(!await ask('用 '+v.date+' 的內容取代目前的評估、目標與服務？'))return;W=Object.assign(blankWork(),JSON.parse(JSON.stringify(v.snap)));loadWorkToForms();fillCaseForm();await saveWork();chip();toast('已載入，可直接修改')}
+  if(l){const v=cur.visits.find(x=>x.id===l.dataset.load);if(!v)return;if(!await ask('用 '+v.date+' 的內容取代目前的評估、目標與服務？'))return;W=migrateProblems(Object.assign(blankWork(),JSON.parse(JSON.stringify(v.snap))));loadWorkToForms();fillCaseForm();await saveWork();chip();toast('已載入，可直接修改')}
   if(d){if(!await ask('刪除這筆訪視紀錄？'))return;cur.visits=cur.visits.filter(x=>x.id!==d.dataset.dv);await saveWork();renderVisits();renderCases()}
 });
 
@@ -741,9 +739,12 @@ function renderGoals(){
   const sug=suggestedProblems();
   // 第一次進來且尚未選：預設勾選建議問題
   if(!W.problems.length&&sug.length&&!W._probTouched){W.problems=sug.slice()}
-  $('probPick').innerHTML=Object.entries(PROBLEMS).map(([k,p])=>`<label class="${W.problems.includes(k)?'on':''}"><input type="checkbox" data-prob="${k}"${W.problems.includes(k)?' checked':''}>${p.name}${sug.includes(k)?' <span class="pill">建議</span>':''}</label>`).join('');
+  if(W.problems.includes('p34')&&!W.otherProb&&W.flags.econ)W.otherProb='經濟困難';
+  W.problems.sort((a,b)=>PROBLEMS[a].no-PROBLEMS[b].no);
+  $('probPick').innerHTML=Object.entries(PROBLEMS).map(([k,p])=>`<label class="${W.problems.includes(k)?'on':''}"><input type="checkbox" data-prob="${k}"${W.problems.includes(k)?' checked':''}>${p.no}. ${p.name}${sug.includes(k)?' <span class="pill">建議</span>':''}</label>`).join('');
   $('goalBox').innerHTML=W.problems.map(k=>{const p=PROBLEMS[k],g=W.goalsBy[k]||{};const svc=Object.entries(p.svc).map(([c,q])=>c==='BB'?'日間照顧':c+(codeMap[c]?' '+codeMap[c][1]:'')).join('、');
-    return `<div class="prob"><div class="hd"><span>${p.name}</span></div>
+    const other=k==='p34'?`<div class="goal-row"><div class="lb">問題</div><input data-other="1" placeholder="請寫出問題，例如：經濟困難" value="${esc(W.otherProb||'')}"></div>`:'';
+    return `<div class="prob"><div class="hd"><span>${p.no}. ${esc(probName(k))}</span></div>${other}
     <div class="goal-row"><div class="lb">短期</div><textarea data-g="${k}|short" rows="2">${esc(g.short||'')}</textarea></div>
     <div class="goal-row"><div class="lb">中期</div><textarea data-g="${k}|mid" rows="2">${esc(g.mid||'')}</textarea></div>
     <div class="goal-row"><div class="lb">長期</div><textarea data-g="${k}|long" rows="2">${esc(g.long||'')}</textarea></div>
@@ -751,11 +752,11 @@ function renderGoals(){
   $('gShort').value=W.goals.short;$('gMid').value=W.goals.mid;$('gLong').value=W.goals.long;
 }
 $('probPick').addEventListener('change',e=>{const k=e.target.dataset.prob;if(!k)return;W._probTouched=true;if(e.target.checked){if(!W.problems.includes(k))W.problems.push(k)}else W.problems=W.problems.filter(x=>x!==k);renderGoals();touch()});
-$('goalBox').addEventListener('input',e=>{const g=e.target.dataset.g;if(!g)return;const[k,t]=g.split('|');W.goalsBy[k]=W.goalsBy[k]||{};W.goalsBy[k][t]=e.target.value;touch()});
+$('goalBox').addEventListener('input',e=>{if(e.target.dataset.other){W.otherProb=e.target.value.trim();e.target.closest('.prob').querySelector('.hd span').textContent='34. '+probName('p34');touch();return}const g=e.target.dataset.g;if(!g)return;const[k,t]=g.split('|');W.goalsBy[k]=W.goalsBy[k]||{};W.goalsBy[k][t]=e.target.value;touch()});
 function fillGoals(overwrite){W.problems.forEach(k=>{const p=PROBLEMS[k];W.goalsBy[k]=W.goalsBy[k]||{};['short','mid','long'].forEach(t=>{if(overwrite||!W.goalsBy[k][t])W.goalsBy[k][t]=p[t]})});renderGoals();touch()}
 $('btnFillGoals').onclick=()=>{fillGoals(false);toast('已帶入建議目標')};
 $('btnResetGoals').onclick=async()=>{if(await ask('清除各問題已寫的目標，重新帶入建議？')){fillGoals(true)}};
-$('btnMergeGoals').onclick=()=>{const m=t=>W.problems.map((k,i)=>`${i+1}. ${(W.goalsBy[k]&&W.goalsBy[k][t])||PROBLEMS[k][t]}`).join('\n');W.goals={short:m('short'),mid:m('mid'),long:m('long')};renderGoals();touch();toast('已彙整')};
+$('btnMergeGoals').onclick=()=>{const m=t=>W.problems.map(k=>(W.goalsBy[k]&&W.goalsBy[k][t])||PROBLEMS[k][t]).filter(Boolean).map((x,i)=>`${i+1}. ${x}`).join('\n');W.goals={short:m('short'),mid:m('mid'),long:m('long')};renderGoals();touch();toast('已彙整')};
 ['gShort','gMid','gLong'].forEach(id=>$(id).addEventListener('input',()=>{W.goals={short:$('gShort').value,mid:$('gMid').value,long:$('gLong').value};touch()}));
 $('btnApplySvc').onclick=()=>{
   if(!W.problems.length){toast('請先勾選照顧問題');return}
@@ -884,7 +885,7 @@ function genPlan(){
   if(W.notes.other)L.push(`其他：${W.notes.other}`);
   L.push('');
   L.push('三、照顧問題與目標');
-  if(W.problems.length){W.problems.forEach((k,i)=>{const pr=PROBLEMS[k],g=W.goalsBy[k]||{};L.push(`${i+1}. ${pr.name}`);L.push(`　短期：${g.short||pr.short}`);L.push(`　中期：${g.mid||pr.mid}`);L.push(`　長期：${g.long||pr.long}`)})}
+  if(W.problems.length){W.problems.forEach((k,i)=>{const pr=PROBLEMS[k],g=W.goalsBy[k]||{};L.push(`${i+1}. ${probName(k)}`);if(g.short||pr.short)L.push(`　短期：${g.short||pr.short}`);if(g.mid||pr.mid)L.push(`　中期：${g.mid||pr.mid}`);if(g.long||pr.long)L.push(`　長期：${g.long||pr.long}`)})}
   else L.push('（尚未選擇照顧問題）');
   if(W.goals.short||W.goals.mid||W.goals.long){L.push('');L.push('整體目標');if(W.goals.short)L.push('短期：\n'+W.goals.short);if(W.goals.mid)L.push('中期：\n'+W.goals.mid);if(W.goals.long)L.push('長期：\n'+W.goals.long)}
   L.push('');
@@ -913,7 +914,71 @@ $('btnGenPlan').onclick=async()=>{if(W.plan.text&&W.plan._edited&&!await ask('�
 $('planText').addEventListener('input',()=>{W.plan.text=$('planText').value;W.plan._edited=true;touch()});
 ['pRefer','pMemo'].forEach(id=>$(id).addEventListener('input',()=>{W.plan.refer=$('pRefer').value;W.plan.memo=$('pMemo').value;touch()}));
 $('btnCopyPlan').onclick=()=>copy($('planText').value);
-$('btnPrintPlan').onclick=()=>{let w=null;try{w=window.open('','_blank')}catch(e){}if(!w){try{window.print()}catch(e){}toast('這裡無法開列印視窗，請按「複製全文」貼到 Word 列印');return}w.document.write(`<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>照顧計畫</title><style>body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;padding:24px;color:#222}pre{white-space:pre-wrap;font-family:inherit;font-size:12pt;line-height:1.8}</style></head><body><pre>${esc($('planText').value)}</pre></body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)};
+
+/* ---------- 匯出 Word / PDF ---------- */
+// 存檔：claude.ai 頁面用平台下載，其他地方用一般下載
+async function saveFile(filename,blob){
+  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename,data:blob});return true}}}catch(e){return false}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true;
+}
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+// 不壓縮的 zip（docx 就是 zip）
+function zipStore(files){
+  const parts=[],central=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  for(const f of files){
+    const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length;
+  }
+  const csize=central.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+const isHead=(l,i)=>i===0?'title':(/^[一二三四五六七八九十]+、/.test(l)||l==='整體目標')?'head':'';
+const xesc=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function makeDocx(docs){
+  const F='<w:rFonts w:ascii="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:cs="Microsoft JhengHei"/><w:lang w:eastAsia="zh-TW"/>';
+  const para=(t,kind)=>{const sz=kind==='title'?34:kind==='head'?26:24,b=kind?'<w:b/>':'',jc=kind==='title'?'<w:jc w:val="center"/>':'',sp=kind==='head'?'<w:spacing w:before="200" w:after="60"/>':'<w:spacing w:after="40" w:line="360" w:lineRule="auto"/>';
+    return `<w:p><w:pPr>${jc}${sp}</w:pPr>${t?`<w:r><w:rPr>${F}${b}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>`:''}</w:p>`};
+  const body=docs.map((txt,di)=>(di?'<w:p><w:r><w:br w:type="page"/></w:r></w:p>':'')+txt.split('\n').map((l,i)=>para(l,isHead(l,i))).join('')).join('');
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1077" w:bottom="1134" w:left="1077" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return zipStore([
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/document.xml',data:doc}
+  ]);
+}
+function printDocs(docs,title){
+  const html=docs.map(txt=>'<div class="pdoc">'+txt.split('\n').map((l,i)=>{const k=isHead(l,i);return k==='title'?`<h1>${esc(l)}</h1>`:k==='head'?`<h2>${esc(l)}</h2>`:`<p>${esc(l)||'&nbsp;'}</p>`}).join('')+'</div>').join('');
+  const area=$('printArea');area.innerHTML=html;const oldTitle=document.title;document.title=title;document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');document.title=oldTitle;area.innerHTML='';window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);
+  toast('列印視窗的目的地選「另存為 PDF」；沒出現視窗的話，請改按「下載 Word」');
+  setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{if(document.body.classList.contains('printing')&&!window.matchMedia('print').matches)done()},1500)},100);
+}
+// 取得某位個案的計畫全文；沒產生過就依該個案資料產生（不改動目前開啟的個案）
+async function planTextFor(c){
+  if(cur&&c.id===cur.id){if(!W.plan.text){genPlan();renderPlan()}return W.plan.text}
+  if(c.work&&c.work.plan&&c.work.plan.text)return c.work.plan.text;
+  const sc=cur,sw=W;cur=null;W=migrateProblems(Object.assign(blankWork(),JSON.parse(JSON.stringify(c.work||{}))));
+  const fake={code:c.code,name:c.name};cur=fake;let t='';try{const keep=touch;touch=()=>{};genPlan();touch=keep;t=W.plan.text}finally{cur=sc;W=sw}
+  return t;
+}
+const safeName=s=>String(s||'').replace(/[\\/:*?"<>|]/g,'').trim();
+async function reportDocs(scope){
+  if(scope==='all'){if(cur)await saveWork();const all=(await dbAll('cases')).sort((a,b)=>String(a.code).localeCompare(String(b.code),'zh-Hant'));if(!all.length){toast('還沒有個案');return null}const docs=[];for(const c of all)docs.push(await planTextFor(c));return {docs,name:`照顧計畫_全部個案_${today()}`}}
+  if(!cur&&!W.plan.text){genPlan();renderPlan()}
+  const t=cur?await planTextFor(cur):W.plan.text;if(!t){toast('請先產生計畫');return null}
+  return {docs:[t],name:`照顧計畫_${safeName(cur?cur.code+(cur.name?'_'+cur.name:''):'未建檔')}_${today()}`};
+}
+async function exportWord(scope){const r=await reportDocs(scope);if(!r)return;const ok=await saveFile(r.name+'.docx',makeDocx(r.docs));toast(ok?'已下載 Word':'下載被取消或無法使用')}
+async function exportPdf(scope){const r=await reportDocs(scope);if(!r)return;printDocs(r.docs,r.name)}
+$('btnWordPlan').onclick=()=>exportWord('cur');
+$('btnPdfPlan').onclick=()=>exportPdf('cur');
+$('btnWordAll').onclick=()=>exportWord($('rptScope').value);
+$('btnPdfAll').onclick=()=>exportPdf($('rptScope').value);
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('已複製')}}
 
 /* =========================================================
@@ -958,10 +1023,9 @@ async function buildBackup(){
 async function markBackup(){await dbPut('meta',{id:'lastBackup',at:new Date().toISOString()});renderSetting()}
 $('btnExport').onclick=async()=>{
   const b=await buildBackup();if(!b)return;
-  const filename=`個管工作台備份_${today()}${b.pass?'_加密':''}.json`;
-  // 在 claude.ai 頁面裡，用平台的下載功能；其他地方用一般下載
-  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename,data:new Blob([b.out],{type:'application/json'})});await markBackup();toast('已匯出');return}}}catch(e){toast('下載被取消或無法使用，請改用「複製備份內容」');return}
-  const blob=new Blob([b.out],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  const filename=`個管工作台備份_${today()}${b.pass?'_加密':''}.acm`;
+  const ok=await saveFile(filename,new Blob([b.out],{type:'application/octet-stream'}));
+  if(!ok){toast('下載被取消或無法使用，請改用「複製備份內容」');return}
   await markBackup();toast(b.pass?'已匯出加密備份':'已匯出（未加密）');
 };
 $('btnCopyBackup').onclick=async()=>{const b=await buildBackup();if(!b)return;await copy(b.out);await markBackup();toast(b.pass?'已複製加密的備份內容':'已複製備份內容（未加密）')};
